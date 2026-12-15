@@ -6,33 +6,36 @@
 
   const HERO_PRESETS = {
     sosmed: {
+      imageUrl: './assets/karya-1.jpg',
       presetKey: 'kopi-daeng',
-      title: 'Kopi Daeng Roastery',
-      sub: 'Konten Sosial Media · UMKM F&B',
+      title: 'YBM BRILiaN · Jum\'at Berkah',
+      sub: 'Konten Sosial Media · Lembaga',
       service: 'Konten Sosial Media',
-      style: 'Hangat & Estetik',
-      format: 'Feed 4:5 & Carousel',
-      assets: 'Foto produk siap',
+      style: 'Bold & Kekinian',
+      format: 'Feed 4:5 & QRIS',
+      assets: 'Foto & materi siap',
       eta: 'Estimasi: 2–3 hari kerja'
     },
     branding: {
-      presetKey: 'tenun-sulawesi',
-      title: 'Atelier Lipa Makassar',
-      sub: 'Branding & Identitas · Fashion Lokal',
+      imageUrl: './assets/karya-7.jpg',
+      presetKey: 'kasir-laju',
+      title: 'Kolase JTIK × YBM BRILiaN',
+      sub: 'Branding & Kolase Visual',
       service: 'Branding & Identitas',
-      style: 'Elegan',
-      format: 'Logo, Palet & Hangtag',
-      assets: 'Mulai dari nol',
+      style: 'Bold & Kekinian',
+      format: 'Poster Kolase & Co-Branding',
+      assets: 'Arsip foto kegiatan siap',
       eta: 'Estimasi: 7–14 hari kerja'
     },
     event: {
+      imageUrl: './assets/karya-5.jpg',
       presetKey: 'festival-losari',
-      title: 'Losari Indie Fest 2026',
-      sub: 'Promo & Event · Event Organizer',
+      title: 'Seminar Praktik Industri',
+      sub: 'Promo & Event · Poster Acara',
       service: 'Konten Sosial Media & Promo',
-      style: 'Playful',
-      format: 'Poster & Story Ads 9:16',
-      assets: 'Jadwal & copywriting siap',
+      style: 'Elegan',
+      format: 'Poster & Story 9:16',
+      assets: 'Foto pembicara siap',
       eta: 'Estimasi: 2–3 hari kerja'
     }
   };
@@ -131,8 +134,7 @@
 
     function applyMode(modeKey) {
       const preset = HERO_PRESETS[modeKey] || HERO_PRESETS.sosmed;
-      const svgObj = Store.SVG_PRESETS[preset.presetKey];
-      if (artEl && svgObj) artEl.innerHTML = svgObj.svg;
+      if (artEl) artEl.innerHTML = Store.getArtworkMarkup(preset);
       if (titleEl) titleEl.textContent = preset.title;
       if (subEl) subEl.textContent = preset.sub;
       if (serviceEl) serviceEl.textContent = preset.service;

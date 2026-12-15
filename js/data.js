@@ -2,7 +2,7 @@
   'use strict';
 
   const STORAGE_KEYS = {
-    CATALOG: 'hyrl_catalog_v1',
+    CATALOG: 'hyrl_catalog_v2',
     BLOG: 'hyrl_blog_v1',
     SETTINGS: 'hyrl_settings_v1',
     BRIEFS: 'hyrl_client_briefs_v1',
@@ -155,76 +155,112 @@
 
   const DEFAULT_CATALOG = [
     {
-      id: 'cat-kopi-daeng',
-      title: 'Kopi Daeng Roastery · Seri Feed & Carousel',
+      id: 'cat-ybm-jumat-berkah',
+      title: 'YBM BRILiaN Makassar · Feed Jum\'at Berkah',
       category: 'Konten Sosial Media',
-      industry: 'UMKM F&B',
-      style: 'Hangat & Estetik',
-      turnaround: '2–3 hari kerja',
-      deliverables: '6 Feed IG (4:5), 2 Carousel Edukasi, 3 Story Promo',
-      summary: 'Paket konten harian kedai kopi lokal dengan tata letak editorial hangat agar menu baru dan asal biji kopi tampil menggugah di Instagram.',
-      presetKey: 'kopi-daeng',
-      imageUrl: ''
-    },
-    {
-      id: 'cat-tenun-makassar',
-      title: 'Atelier Lipa · Identitas Merek Tenun',
-      category: 'Branding',
-      industry: 'Fashion Lokal',
-      style: 'Elegan',
-      turnaround: '7–14 hari kerja',
-      deliverables: 'Logo Utama & Monogram, Palet Warna, Tipografi, Desain Hangtag & Kemasan',
-      summary: 'Perancangan identitas visual brand busana tenun kontemporer yang memadukan motif geometris Sulawesi dengan kesan modern dan rapi.',
-      presetKey: 'tenun-sulawesi',
-      imageUrl: ''
-    },
-    {
-      id: 'cat-kasir-laju',
-      title: 'LajuPOS Cloud · Carousel Fitur Aplikasi',
-      category: 'Konten Sosial Media',
-      industry: 'Startup',
+      industry: 'Lembaga & Komunitas',
       style: 'Bold & Kekinian',
       turnaround: '2–3 hari kerja',
-      deliverables: '4 Carousel Edukasi Produk, 4 Template Pengumuman Fitur, Story Ads 9:16',
-      summary: 'Sistem desain konten sosial media untuk startup kasir digital agar alur fitur dan manfaat aplikasi mudah dipahami pemilik toko.',
-      presetKey: 'kasir-laju',
-      imageUrl: ''
+      deliverables: 'Feed IG 4:5, Mockup QRIS & Informasi Rekening Donasi',
+      summary: 'Desain kampanye sedekah mingguan dengan fokus pada keterbacaan QRIS dan nomor rekening agar donatur langsung bertindak.',
+      presetKey: 'kopi-daeng',
+      imageUrl: './assets/karya-1.jpg'
     },
     {
-      id: 'cat-losari-fest',
-      title: 'Losari Indie Fest · Key Visual & Ads',
-      category: 'Promo & Event',
-      industry: 'Event Organizer',
+      id: 'cat-ybm-milad-bsi',
+      title: 'YBM BRILiaN Makassar · Ucapan Milad BSI Maslahat',
+      category: 'Konten Sosial Media',
+      industry: 'Lembaga & Komunitas',
+      style: 'Elegan',
+      turnaround: '2–3 hari kerja',
+      deliverables: 'Story & Reels Cover 9:16, Tipografi 3D Panggung Ucapan',
+      summary: 'Poster ucapan hari jadi lembaga mitra dengan komposisi podium 3D dan hierarki tipografi yang tegas.',
+      presetKey: 'tenun-sulawesi',
+      imageUrl: './assets/karya-2.jpg'
+    },
+    {
+      id: 'cat-ybm-muharram',
+      title: 'YBM BRILiaN Makassar · Semarak Muharram',
+      category: 'Konten Sosial Media',
+      industry: 'Lembaga & Komunitas',
+      style: 'Hangat & Estetik',
+      turnaround: '2–3 hari kerja',
+      deliverables: 'Feed Kampanye 4:5, Olah Foto Talent & Frame QRIS',
+      summary: 'Konten ajakan berbagi bersama yatim dengan kombinasi foto humanis dan ajakan pindai QRIS yang jelas.',
+      presetKey: 'kopi-daeng',
+      imageUrl: './assets/karya-3.jpg'
+    },
+    {
+      id: 'cat-ybm-hari-anak',
+      title: 'YBM BRILiaN Makassar · Hari Anak Nasional',
+      category: 'Konten Sosial Media',
+      industry: 'Lembaga & Komunitas',
       style: 'Playful',
       turnaround: '2–3 hari kerja',
-      deliverables: 'Poster Utama, Feed Line-up, Story Ads 9:16, Banner Tiket Digital',
-      summary: 'Paket materi promosi acara musik dan pasar kreatif di Makassar dengan hierarki jadwal dan harga tiket yang terbaca cepat di layar ponsel.',
+      deliverables: 'Feed Ilustrasi Editorial 4:5, Branding Tas & Footer Kontak',
+      summary: 'Desain peringatan Hari Anak Nasional bergaya ilustrasi ramah keluarga yang tetap selaras dengan identitas warna lembaga.',
       presetKey: 'festival-losari',
-      imageUrl: ''
+      imageUrl: './assets/karya-4.jpg'
     },
     {
-      id: 'cat-mentor-raka',
-      title: 'Raka Pratama · Kit Personal Branding',
+      id: 'cat-seminar-jtik',
+      title: 'Seminar Praktik Industri JTIK · Key Visual',
+      category: 'Promo & Event',
+      industry: 'Event Organizer',
+      style: 'Elegan',
+      turnaround: '2–3 hari kerja',
+      deliverables: 'Poster Acara 9:16, Tata Letak Pembicara & Peserta Seminar',
+      summary: 'Visual pengumuman seminar akademik bertema panggung tirai merah dan bingkai emas agar nama dosen serta peserta tampil rapi.',
+      presetKey: 'festival-losari',
+      imageUrl: './assets/karya-5.jpg'
+    },
+    {
+      id: 'cat-ybm-samalona',
+      title: 'YBM BRILiaN Makassar · Dokumentasi Jelajah Samalona',
+      category: 'Konten Sosial Media',
+      industry: 'Lembaga & Komunitas',
+      style: 'Hangat & Estetik',
+      turnaround: '2–3 hari kerja',
+      deliverables: 'Template Dokumentasi Kegiatan 4:5 & Frame Foto Lapangan',
+      summary: 'Desain laporan visual kegiatan sosial di Pulau Samalona yang memadukan foto suasana latar dengan potret penyerahan bantuan.',
+      presetKey: 'dapur-karebosi',
+      imageUrl: './assets/karya-6.jpg'
+    },
+    {
+      id: 'cat-kolase-jtik-ybm',
+      title: 'Kolase Praktik Industri · JTIK × YBM BRILiaN',
+      category: 'Branding',
+      industry: 'Personal Brand',
+      style: 'Bold & Kekinian',
+      turnaround: '7–14 hari kerja',
+      deliverables: 'Poster Kolase Dokumentasi, Siluet Double-Exposure & Co-Branding',
+      summary: 'Karya visual dokumentasi perjalanan praktik industri yang menyatukan berbagai momen kegiatan dalam komposisi double-exposure.',
+      presetKey: 'kasir-laju',
+      imageUrl: './assets/karya-7.jpg'
+    },
+    {
+      id: 'cat-wisuda-reski',
+      title: 'Ucapan Wisuda · Ilustrasi Reski Ramadani, Amd.Farm',
+      category: 'Promo & Event',
+      industry: 'Personal Brand',
+      style: 'Hangat & Estetik',
+      turnaround: '2–3 hari kerja',
+      deliverables: 'Poster Ucapan Personal 3:4, Ilustrasi Karakter & Bingkai Klasik',
+      summary: 'Kartu ucapan kelulusan bergaya ilustrasi hangat dengan sentuhan tekstur kertas dan tipografi kaligrafi.',
+      presetKey: 'mentor-raka',
+      imageUrl: './assets/karya-8.jpg'
+    },
+    {
+      id: 'cat-wisuda-achmad',
+      title: 'Ucapan Wisuda · Sketsa Achmad Chaerul, S.Pd',
       category: 'Branding',
       industry: 'Personal Brand',
       style: 'Minimalis',
-      turnaround: '7–14 hari kerja',
-      deliverables: 'Monogram Inisial, Panduan Gaya Konten, Template Kutipan & Banner LinkedIn',
-      summary: 'Identitas visual ringkas untuk konsultan dan kreator edukasi agar setiap unggahan opini dan materi kelas memiliki ciri khas konsisten.',
-      presetKey: 'mentor-raka',
-      imageUrl: ''
-    },
-    {
-      id: 'cat-dapur-karebosi',
-      title: 'Dapur Karebosi · Kampanye Hampers Musiman',
-      category: 'Promo & Event',
-      industry: 'UMKM F&B',
-      style: 'Hangat & Estetik',
       turnaround: '2–3 hari kerja',
-      deliverables: '3 Poster Katalog Menu, 4 Story Pre-Order, Stiker Label Box',
-      summary: 'Materi promosi musiman untuk paket bingkisan kuliner rumahan lengkap dengan alur pemesanan cepat via WhatsApp.',
-      presetKey: 'dapur-karebosi',
-      imageUrl: ''
+      deliverables: 'Poster Ucapan Personal 3:4, Potret Sketsa Pensil & Latar Gradien',
+      summary: 'Desain apresiasi kelulusan sarjana pendidikan bergaya potret sketsa formal dengan warna latar kontras.',
+      presetKey: 'mentor-raka',
+      imageUrl: './assets/karya-9.jpg'
     }
   ];
 

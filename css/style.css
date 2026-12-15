@@ -543,14 +543,19 @@ textarea {
 }
 
 .hero-card-art {
-  background-color: var(--surface-cream);
+  background-color: var(--surface-cream-soft);
   overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .hero-card-art svg,
 .hero-card-art img {
   width: 100%;
   height: auto;
+  max-height: 290px;
+  object-fit: contain;
   display: block;
 }
 
