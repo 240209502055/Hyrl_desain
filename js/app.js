@@ -82,23 +82,40 @@
     });
   }
 
-  function initMobileMenu() {
-    const toggle = document.getElementById('mobile-menu-toggle');
-    const drawer = document.getElementById('mobile-drawer');
-    if (!toggle || !drawer) return;
+  function initBottomNav() {
+    const items = document.querySelectorAll('.bottom-nav-item');
+    if (items.length === 0) return;
 
-    toggle.addEventListener('click', () => {
-      const next = toggle.getAttribute('aria-expanded') !== 'true';
-      toggle.setAttribute('aria-expanded', String(next));
-      drawer.classList.toggle('is-open', next);
-    });
+    function setActive(targetId) {
+      items.forEach((item) => {
+        item.classList.toggle('is-active', item.dataset.navTarget === targetId);
+      });
+    }
 
-    drawer.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => {
-        toggle.setAttribute('aria-expanded', 'false');
-        drawer.classList.remove('is-open');
+    items.forEach((item) => {
+      item.addEventListener('click', () => {
+        setActive(item.dataset.navTarget);
       });
     });
+
+    if ('IntersectionObserver' in global) {
+      const sections = ['top', 'katalog', 'konsultasi', 'catatan']
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              setActive(entry.target.id);
+            }
+          });
+        },
+        { rootMargin: '-35% 0px -55% 0px', threshold: 0 }
+      );
+
+      sections.forEach((sec) => observer.observe(sec));
+    }
   }
 
   function initHeroPreview() {
@@ -994,7 +1011,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     hydrateFromStore();
-    initMobileMenu();
+    initBottomNav();
     initHeroPreview();
     initCatalogFilters();
     initWizardControls();

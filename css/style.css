@@ -316,23 +316,35 @@ textarea {
 }
 
 .header-actions {
-  display: none;
+  display: flex;
   align-items: center;
   gap: 0.75rem;
+  min-width: 0;
+}
+
+.header-cta-desktop {
+  display: none;
 }
 
 .availability-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.4rem 0.85rem;
+  padding: 0.35rem 0.75rem;
   min-height: 36px;
+  max-width: 175px;
   border-radius: var(--radius-pill);
   background-color: var(--surface-olive);
   color: var(--ink);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 700;
   border: 1px solid rgba(15, 27, 54, 0.22);
+}
+
+.availability-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .availability-dot {
@@ -343,44 +355,69 @@ textarea {
   flex-shrink: 0;
 }
 
-.menu-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-  border-radius: var(--radius-sm);
-  border: 1.5px solid var(--border-strong);
-  background-color: var(--surface-card);
-  color: var(--ink);
-  cursor: pointer;
+.mobile-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 80;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.25rem;
+  padding: 0.4rem 0.5rem calc(0.45rem + env(safe-area-inset-bottom, 0px));
+  background-color: rgba(247, 243, 238, 0.96);
+  border-top: 1.5px solid var(--border-strong);
+  box-shadow: 0 -6px 20px rgba(15, 27, 54, 0.08);
 }
 
-.mobile-drawer {
-  display: none;
-  padding: 0.75rem 1.25rem 1.25rem;
-  border-top: 1px solid var(--border);
-  background-color: var(--bg-base);
-}
-
-.mobile-drawer.is-open {
+.bottom-nav-item {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-height: 50px;
+  padding: 0.35rem 0.25rem;
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  transition: background-color var(--transition), color var(--transition);
 }
 
-.mobile-drawer .nav-link {
-  width: 100%;
+.bottom-nav-item:hover {
+  background-color: var(--surface-cream-soft);
+  color: var(--ink);
+}
+
+.bottom-nav-item.is-active {
+  background-color: var(--accent);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+}
+
+@media (max-width: 899px) {
+  body.has-bottom-nav {
+    padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  }
+  .toast-notice {
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 @media (min-width: 900px) {
   .nav-desktop,
-  .header-actions {
-    display: flex;
+  .header-cta-desktop {
+    display: inline-flex;
   }
-  .menu-toggle,
-  .mobile-drawer {
-    display: none !important;
+  .availability-pill {
+    max-width: none;
+    font-size: 0.8125rem;
+    padding: 0.4rem 0.85rem;
+  }
+  .mobile-bottom-nav {
+    display: none;
   }
 }
 
@@ -1747,6 +1784,55 @@ dialog.studio-dialog::backdrop {
   margin-bottom: 1.5rem;
 }
 
+.admin-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+@media (max-width: 899px) {
+  .admin-tabs.admin-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 80;
+    margin-bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.25rem;
+    padding: 0.4rem 0.5rem calc(0.45rem + env(safe-area-inset-bottom, 0px));
+    background-color: rgba(247, 243, 238, 0.96);
+    border-top: 1.5px solid var(--border-strong);
+    box-shadow: 0 -6px 20px rgba(15, 27, 54, 0.08);
+  }
+
+  .admin-tabs.admin-bottom-nav .admin-tab-btn {
+    flex-direction: column;
+    gap: 0.2rem;
+    min-height: 50px;
+    padding: 0.35rem 0.2rem;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: var(--ink-muted);
+    font-size: 0.74rem;
+  }
+
+  .admin-tabs.admin-bottom-nav .admin-tab-btn[aria-selected="true"] {
+    background-color: var(--accent);
+    color: var(--ink);
+    border-color: var(--ink);
+  }
+}
+
+@media (min-width: 900px) {
+  .admin-tab-icon {
+    display: none;
+  }
+}
+
 .admin-panel {
   background-color: var(--surface-card);
   border: 1.5px solid var(--border-strong);
@@ -1891,6 +1977,8 @@ dialog.studio-dialog::backdrop {
 
   #bg-motion-canvas,
   .site-header,
+  .mobile-bottom-nav,
+  .admin-bottom-nav,
   .section-hero,
   .section-workflow,
   .section-catalog,
