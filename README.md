@@ -9,14 +9,16 @@ Website B2C ringan untuk **Hyrl Desain** (Makassar, Indonesia) dengan tagar *"Vi
 ```text
 hyrl-desain/
 ├── index.html          # Halaman publik (Hero, Alur Kerja, Katalog, Wizard Brief, Demo Testimoni, Catatan, Footer)
-├── admin.html          # Panel Admin Demo (Login demo, CRUD Katalog, CRUD Microblog, Pengaturan Template & Slot, Brief Masuk)
+├── admin-login.html    # Halaman login Admin Demo (terpisah dari dashboard)
+├── admin.html          # Dashboard Admin Demo (CRUD Katalog + upload foto, CRUD Microblog, Template & Slot, Brief Masuk)
 ├── css/
 │   └── style.css       # Desain sistem responsif (360px–1440px+), kontras WCAG AA, dan stylesheet cetak PDF (@media print)
 ├── js/
 │   ├── data.js         # Data awal (6 portofolio SVG inline, 3 artikel, opsi wizard) & helper localStorage
 │   ├── motion.js       # Latar gerak 3D Three.js via CDN (WebGPURenderer -> WebGLRenderer -> fallback CSS statis)
 │   ├── app.js          # Logika halaman publik: filter katalog, modal detail, sinkronisasi referensi, generator brief
-│   └── admin.js        # Logika Admin Demo: autentikasi simulasi, CRUD, pengelola chip, daftar brief masuk
+│   ├── admin-login.js  # Logika autentikasi demo dan redirect ke dashboard
+│   └── admin.js        # Logika Dashboard Admin: proteksi sesi, CRUD, upload foto, pengelola chip, daftar brief masuk
 ├── vercel.json         # Konfigurasi deploy statis Vercel (cleanUrls)
 ├── netlify.toml        # Konfigurasi deploy Netlify & header keamanan dasar
 └── .nojekyll           # Menonaktifkan pemrosesan Jekyll di GitHub Pages
@@ -37,7 +39,7 @@ Proyek ini dibuat murni dengan HTML5, CSS3, dan Vanilla JavaScript (ES6+) tanpa 
    Lalu buka `http://localhost:8080` di peramban.
 
 ### Kredensial Admin Demo
-Buka `./admin.html` (atau klik tautan **Admin Demo** di footer):
+Buka `./admin-login.html` (atau klik tautan **Admin Demo** di footer) untuk masuk menuju `./admin.html`:
 - **Email:** `admin@hyrldesain.demo`
 - **Kata Sandi:** `hyrl2026`
 

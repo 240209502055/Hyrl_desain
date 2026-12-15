@@ -8,7 +8,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/style.css?v=20261215-2" />
+  <link rel="stylesheet" href="./css/style.css?v=20261215-3" />
+  <script>
+    try {
+      if (localStorage.getItem('hyrl_admin_session_v1') !== 'demo_active') {
+        window.location.replace('./admin-login.html');
+      }
+    } catch (e) {
+      window.location.replace('./admin-login.html');
+    }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#admin-main">Langsung ke konten admin</a>
@@ -28,49 +37,14 @@
 
       <div style="display: flex; align-items: center; gap: 0.65rem;">
         <a class="btn btn-sm btn-outline" href="./index.html">Lihat Situs Publik</a>
-        <button type="button" class="btn btn-sm btn-dark" id="admin-logout-btn" hidden>Keluar</button>
+        <button type="button" class="btn btn-sm btn-dark" id="admin-logout-btn">Keluar</button>
       </div>
     </div>
   </header>
 
   <main id="admin-main">
-    <!-- Login View -->
-    <section id="admin-login-section" class="admin-login-wrap" aria-labelledby="login-heading">
-      <div class="admin-login-card">
-        <h1 id="login-heading" style="font-size: 1.75rem; margin-bottom: 0.45rem;">Masuk Panel Admin Demo</h1>
-        <p style="font-size: 0.92rem; margin-bottom: 1.15rem;">
-          Kelola katalog portofolio, microblog, opsi template konsultasi, dan daftar brief yang masuk dari wizard.
-        </p>
-
-        <div class="demo-cred-box">
-          <strong>Kredensial Demo:</strong><br />
-          Email: <code>admin@hyrldesain.demo</code><br />
-          Kata Sandi: <code>hyrl2026</code>
-        </div>
-
-        <form id="admin-login-form" novalidate>
-          <div class="field-block">
-            <label class="field-label" for="login-email">Email Demo</label>
-            <input id="login-email" class="input-control" type="email" autocomplete="username" placeholder="admin@hyrldesain.demo" required />
-          </div>
-
-          <div class="field-block">
-            <label class="field-label" for="login-password">Kata Sandi Demo</label>
-            <input id="login-password" class="input-control" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi demo" required />
-          </div>
-
-          <div id="login-error" class="validation-banner" role="alert" hidden></div>
-
-          <div style="display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.25rem;">
-            <button type="submit" class="btn btn-primary" style="flex: 1;">Masuk Dashboard</button>
-            <button type="button" class="btn btn-outline" id="fill-demo-btn">Isi Otomatis</button>
-          </div>
-        </form>
-      </div>
-    </section>
-
     <!-- Dashboard View -->
-    <section id="admin-dashboard-section" class="admin-shell" hidden aria-labelledby="dashboard-heading">
+    <section id="admin-dashboard-section" class="admin-shell" aria-labelledby="dashboard-heading">
       <div class="container">
         <div class="admin-topbar">
           <div>
@@ -353,7 +327,7 @@
 
   <div id="toast-notice" class="toast-notice" role="status" aria-live="polite" hidden></div>
 
-  <script defer src="./js/data.js?v=20261215-2"></script>
-  <script defer src="./js/admin.js?v=20261215-2"></script>
+  <script defer src="./js/data.js?v=20261215-3"></script>
+  <script defer src="./js/admin.js?v=20261215-3"></script>
 </body>
 </html>

@@ -4,9 +4,6 @@
   const Store = global.HyrlStore;
   if (!Store) return;
 
-  const DEMO_EMAIL = 'admin@hyrldesain.demo';
-  const DEMO_PASS = 'hyrl2026';
-
   let toastTimer = null;
   let activeTab = 'catalog';
   let briefStatusFilter = 'Semua';
@@ -31,69 +28,18 @@
     }
   }
 
-  function setLoggedIn(active) {
+  function clearSession() {
     try {
-      if (active) {
-        global.localStorage.setItem(Store.STORAGE_KEYS.ADMIN_SESSION, 'demo_active');
-      } else {
-        global.localStorage.removeItem(Store.STORAGE_KEYS.ADMIN_SESSION);
-      }
+      global.localStorage.removeItem(Store.STORAGE_KEYS.ADMIN_SESSION);
     } catch (err) {
       // Ignore storage errors in restricted environments
     }
   }
 
-  function updateAuthView() {
-    const authed = isLoggedIn();
-    const loginSec = document.getElementById('admin-login-section');
-    const dashSec = document.getElementById('admin-dashboard-section');
-    const logoutBtn = document.getElementById('admin-logout-btn');
-
-    if (loginSec) loginSec.hidden = authed;
-    if (dashSec) dashSec.hidden = !authed;
-    if (logoutBtn) logoutBtn.hidden = !authed;
-
-    if (authed) {
-      renderAllDashboardData();
-    }
-  }
-
-  function initLogin() {
-    const form = document.getElementById('admin-login-form');
-    const emailInput = document.getElementById('login-email');
-    const passInput = document.getElementById('login-password');
-    const errBox = document.getElementById('login-error');
-    const fillBtn = document.getElementById('fill-demo-btn');
-    const logoutBtn = document.getElementById('admin-logout-btn');
-
-    fillBtn?.addEventListener('click', () => {
-      if (emailInput) emailInput.value = DEMO_EMAIL;
-      if (passInput) passInput.value = DEMO_PASS;
-      if (errBox) errBox.hidden = true;
-    });
-
-    form?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const email = (emailInput?.value || '').trim().toLowerCase();
-      const pass = (passInput?.value || '').trim();
-
-      if (email === DEMO_EMAIL && pass === DEMO_PASS) {
-        if (errBox) errBox.hidden = true;
-        setLoggedIn(true);
-        updateAuthView();
-        showToast('Berhasil masuk ke Admin Demo.');
-      } else {
-        if (errBox) {
-          errBox.textContent = `Kredensial demo tidak cocok. Gunakan ${DEMO_EMAIL} dan ${DEMO_PASS}.`;
-          errBox.hidden = false;
-        }
-      }
-    });
-
-    logoutBtn?.addEventListener('click', () => {
-      setLoggedIn(false);
-      updateAuthView();
-      showToast('Sesi Admin Demo ditutup.');
+  function initLogout() {
+    document.getElementById('admin-logout-btn')?.addEventListener('click', () => {
+      clearSession();
+      global.location.assign('./admin-login.html');
     });
   }
 
@@ -806,7 +752,12 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    initLogin();
+    if (!isLoggedIn()) {
+      global.location.replace('./admin-login.html');
+      return;
+    }
+
+    initLogout();
     initTabs();
     initCatalogCrud();
     initBlogCrud();
@@ -821,6 +772,6 @@
       showToast('Seluruh data demo dikembalikan ke kondisi awal.');
     });
 
-    updateAuthView();
+    renderAllDashboardData();
   });
 })(window);

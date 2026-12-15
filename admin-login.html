@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login Admin Demo · Hyrl Desain</title>
+  <meta name="description" content="Halaman login demonstrasi panel admin Hyrl Desain." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css?v=20261215-3" />
+</head>
+<body>
+  <a class="skip-link" href="#login-main">Langsung ke formulir login</a>
+
+  <div class="demo-warning-banner" role="region" aria-label="Pemberitahuan keamanan mode demonstrasi">
+    <div class="container">
+      <strong>Pemberitahuan Mode Demonstrasi:</strong> Autentikasi dan penyimpanan pada halaman ini berjalan sepenuhnya di peramban (<code>localStorage</code>) untuk keperluan demo lokal. Sistem ini <strong>bukan autentikasi aman untuk produksi</strong> dan tidak terhubung ke server atau basis data.
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="./index.html" class="brand-mark" aria-label="Kembali ke Situs Publik Hyrl Desain">
+        <span class="brand-monogram" aria-hidden="true">HD</span>
+        <span>Hyrl Desain · Login Admin</span>
+      </a>
+
+      <div style="display: flex; align-items: center; gap: 0.65rem;">
+        <a class="btn btn-sm btn-outline" href="./index.html">Lihat Situs Publik</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="login-main" class="admin-login-wrap">
+    <section class="admin-login-card" aria-labelledby="login-heading">
+      <h1 id="login-heading" style="font-size: 1.75rem; margin-bottom: 0.45rem;">Masuk Panel Admin Demo</h1>
+      <p style="font-size: 0.92rem; margin-bottom: 1.15rem;">
+        Masuk untuk menuju halaman terpisah Dashboard Admin (kelola katalog portofolio, microblog, template konsultasi, dan brief masuk).
+      </p>
+
+      <div class="demo-cred-box">
+        <strong>Kredensial Demo:</strong><br />
+        Email: <code>admin@hyrldesain.demo</code><br />
+        Kata Sandi: <code>hyrl2026</code>
+      </div>
+
+      <form id="admin-login-form" novalidate>
+        <div class="field-block">
+          <label class="field-label" for="login-email">Email Demo</label>
+          <input id="login-email" class="input-control" type="email" autocomplete="username" placeholder="admin@hyrldesain.demo" required />
+        </div>
+
+        <div class="field-block">
+          <label class="field-label" for="login-password">Kata Sandi Demo</label>
+          <input id="login-password" class="input-control" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi demo" required />
+        </div>
+
+        <div id="login-error" class="validation-banner" role="alert" hidden></div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.25rem;">
+          <button type="submit" class="btn btn-primary" style="flex: 1;">Masuk Dashboard</button>
+          <button type="button" class="btn btn-outline" id="fill-demo-btn">Isi Otomatis</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script defer src="./js/data.js?v=20261215-3"></script>
+  <script defer src="./js/admin-login.js?v=20261215-3"></script>
+</body>
+</html>
