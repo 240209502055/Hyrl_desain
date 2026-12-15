@@ -10,6 +10,7 @@
   let toastTimer = null;
   let activeTab = 'catalog';
   let briefStatusFilter = 'Semua';
+  let pendingImageData = '';
 
   function showToast(msg) {
     const toast = document.getElementById('toast-notice');
@@ -142,13 +143,76 @@
     });
   }
 
+  function updateImagePreview(src, label) {
+    const box = document.getElementById('cat-upload-preview');
+    const img = document.getElementById('cat-preview-img');
+    const info = document.getElementById('cat-preview-info');
+    if (!box || !img || !info) return;
+
+    if (!src || !Store.isSafeImageSource(src)) {
+      box.hidden = true;
+      img.removeAttribute('src');
+      info.textContent = '';
+      return;
+    }
+
+    img.src = src;
+    info.textContent = label || 'Foto siap tampil di landing page';
+    box.hidden = false;
+  }
+
+  function compressImageFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Gagal membaca berkas gambar.'));
+      reader.onload = () => {
+        const rawUrl = String(reader.result || '');
+        const img = new Image();
+        img.onerror = () => reject(new Error('Format gambar tidak dikenali peramban.'));
+        img.onload = () => {
+          const maxEdge = 960;
+          let { width, height } = img;
+          if (width > maxEdge || height > maxEdge) {
+            if (width >= height) {
+              height = Math.round((height * maxEdge) / width);
+              width = maxEdge;
+            } else {
+              width = Math.round((width * maxEdge) / height);
+              height = maxEdge;
+            }
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            resolve(rawUrl);
+            return;
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+
+          let dataUrl = canvas.toDataURL('image/webp', 0.82);
+          if (!dataUrl.startsWith('data:image/webp')) {
+            dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          }
+          resolve(dataUrl);
+        };
+        img.src = rawUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   function resetCatalogForm() {
+    pendingImageData = '';
     document.getElementById('cat-id').value = '';
     document.getElementById('catalog-crud-form').reset();
     document.getElementById('catalog-form-title').textContent = 'Tambah Karya Katalog';
     document.getElementById('cat-submit-btn').textContent = 'Simpan Karya';
     document.getElementById('cat-cancel-edit').hidden = true;
     document.getElementById('cat-form-error').hidden = true;
+    updateImagePreview('');
   }
 
   function renderCatalogTable() {
@@ -176,8 +240,13 @@
         (item) => `
           <tr>
             <td>
-              <strong>${Store.escapeHtml(item.title)}</strong><br />
-              <span style="font-size: 0.8rem; color: var(--ink-muted);">${Store.escapeHtml(item.style)}</span>
+              <div style="display: flex; align-items: center; gap: 0.7rem;">
+                <div class="admin-thumb-mini">${Store.getArtworkMarkup(item)}</div>
+                <div>
+                  <strong>${Store.escapeHtml(item.title)}</strong><br />
+                  <span style="font-size: 0.8rem; color: var(--ink-muted);">${Store.escapeHtml(item.style)}</span>
+                </div>
+              </div>
             </td>
             <td>
               <span class="tag-pill is-olive">${Store.escapeHtml(item.category)}</span><br />
@@ -209,6 +278,11 @@
         document.getElementById('cat-summary').value = item.summary;
         document.getElementById('cat-preset').value = item.presetKey || 'kopi-daeng';
         document.getElementById('cat-image-url').value = item.imageUrl || '';
+        pendingImageData = item.imageData || '';
+        updateImagePreview(
+          pendingImageData || item.imageUrl || '',
+          pendingImageData ? 'Foto unggahan tersimpan' : item.imageUrl ? 'Menggunakan URL/path gambar' : ''
+        );
 
         document.getElementById('catalog-form-title').textContent = 'Edit Karya Katalog';
         document.getElementById('cat-submit-btn').textContent = 'Perbarui Karya';
@@ -231,11 +305,50 @@
   function initCatalogCrud() {
     populatePresetSelect();
 
+    const fileInput = document.getElementById('cat-image-file');
+    const urlInput = document.getElementById('cat-image-url');
+    const clearBtn = document.getElementById('cat-clear-image');
+    const errBox = document.getElementById('cat-form-error');
+
+    fileInput?.addEventListener('change', async () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        errBox.textContent = 'Pilih file gambar berformat PNG, JPG, WebP, atau GIF.';
+        errBox.hidden = false;
+        fileInput.value = '';
+        return;
+      }
+
+      try {
+        errBox.hidden = true;
+        const compressed = await compressImageFile(file);
+        pendingImageData = compressed;
+        const approxKb = Math.max(1, Math.round((compressed.length * 3) / 4 / 1024));
+        updateImagePreview(compressed, `Foto siap (${approxKb} KB setelah kompresi)`);
+      } catch (err) {
+        errBox.textContent = err.message || 'Gagal memproses foto yang diunggah.';
+        errBox.hidden = false;
+      }
+    });
+
+    urlInput?.addEventListener('input', () => {
+      if (!pendingImageData) {
+        updateImagePreview(urlInput.value.trim(), 'Pratinjau URL/path gambar');
+      }
+    });
+
+    clearBtn?.addEventListener('click', () => {
+      pendingImageData = '';
+      if (fileInput) fileInput.value = '';
+      if (urlInput) urlInput.value = '';
+      updateImagePreview('');
+    });
+
     document.getElementById('cat-cancel-edit')?.addEventListener('click', resetCatalogForm);
 
     document.getElementById('catalog-crud-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      const errBox = document.getElementById('cat-form-error');
       const id = document.getElementById('cat-id').value.trim();
       const title = document.getElementById('cat-title').value.trim();
       const category = document.getElementById('cat-category').value;
@@ -252,8 +365,8 @@
         errBox.hidden = false;
         return;
       }
-      if (imageUrl && !/^https?:\/\//i.test(imageUrl)) {
-        errBox.textContent = 'URL gambar opsional harus diawali dengan http:// atau https://.';
+      if (imageUrl && !Store.isSafeImageSource(imageUrl)) {
+        errBox.textContent = 'URL atau path gambar tidak valid. Gunakan https://... atau ./assets/nama.jpg.';
         errBox.hidden = false;
         return;
       }
@@ -270,7 +383,8 @@
         deliverables,
         summary,
         presetKey,
-        imageUrl
+        imageUrl,
+        imageData: pendingImageData
       };
 
       if (id) {
@@ -280,7 +394,13 @@
         catalog.unshift(payload);
       }
 
-      Store.saveCatalog(catalog);
+      const saved = Store.saveCatalog(catalog);
+      if (!saved) {
+        errBox.textContent = 'Penyimpanan peramban penuh. Hapus beberapa karya lama atau gunakan foto dengan ukuran lebih kecil.';
+        errBox.hidden = false;
+        return;
+      }
+
       resetCatalogForm();
       renderCatalogTable();
       updateSummaryCounts();

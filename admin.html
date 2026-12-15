@@ -155,13 +155,28 @@
               </div>
 
               <div class="field-block">
-                <label class="field-label" for="cat-preset">Preset Artwork SVG (Offline-Ready)</label>
-                <select id="cat-preset" class="select-control"></select>
+                <label class="field-label" for="cat-image-file">Upload Foto Karya (Tampil di Landing Page)</label>
+                <input id="cat-image-file" class="input-control" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+                <p style="font-size: 0.8rem; margin: 0.4rem 0 0;">
+                  Foto dikompres otomatis dan disimpan di <code>localStorage</code> peramban ini agar langsung tampil di katalog halaman depan.
+                </p>
+                <div id="cat-upload-preview" class="upload-preview-box" hidden>
+                  <img id="cat-preview-img" src="" alt="Pratinjau foto karya yang diunggah" />
+                  <div class="upload-preview-meta">
+                    <span id="cat-preview-info">Foto siap tampil</span>
+                    <button type="button" class="btn btn-sm btn-outline" id="cat-clear-image">Hapus Foto</button>
+                  </div>
+                </div>
               </div>
 
               <div class="field-block">
-                <label class="field-label" for="cat-image-url">Atau URL Gambar Eksternal (Opsional)</label>
-                <input id="cat-image-url" class="input-control" type="url" placeholder="https://contoh.com/gambar.jpg" />
+                <label class="field-label" for="cat-image-url">Atau URL / Path Gambar (Opsional)</label>
+                <input id="cat-image-url" class="input-control" type="text" placeholder="https://contoh.com/foto.jpg atau ./assets/foto.jpg" />
+              </div>
+
+              <div class="field-block">
+                <label class="field-label" for="cat-preset">Preset Artwork SVG (Cadangan jika tanpa foto)</label>
+                <select id="cat-preset" class="select-control"></select>
               </div>
 
               <div id="cat-form-error" class="validation-banner" role="alert" hidden></div>

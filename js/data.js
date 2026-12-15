@@ -383,10 +383,20 @@
       .replace(/'/g, '&#39;');
   }
 
+  function isSafeImageSource(src) {
+    const val = String(src || '').trim();
+    if (!val) return false;
+    if (/^https?:\/\//i.test(val)) return true;
+    if (/^\.?\/?[a-zA-Z0-9_\-./]+\.(png|jpe?g|webp|gif)$/i.test(val)) return true;
+    if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(val)) return true;
+    return false;
+  }
+
   function getArtworkMarkup(item) {
-    if (item && item.imageUrl && /^https?:\/\//i.test(item.imageUrl.trim())) {
-      const safeUrl = escapeHtml(item.imageUrl.trim());
-      const safeAlt = escapeHtml(item.title || 'Karya Hyrl Desain');
+    const customSrc = (item && (item.imageData || item.imageUrl)) || '';
+    if (isSafeImageSource(customSrc)) {
+      const safeUrl = escapeHtml(customSrc.trim());
+      const safeAlt = escapeHtml((item && item.title) || 'Karya Hyrl Desain');
       return `<img src="${safeUrl}" alt="${safeAlt}" loading="lazy" />`;
     }
     const preset = SVG_PRESETS[item && item.presetKey] || SVG_PRESETS['kopi-daeng'];
@@ -409,6 +419,7 @@
     addBrief,
     resetDemoData,
     escapeHtml,
+    isSafeImageSource,
     getArtworkMarkup
   };
 })(window);
