@@ -603,12 +603,246 @@
 
     bindAddChip('add-style-chip-form', 'new-style-chip', 'visualStyles', 'manage-style-chips');
     bindAddChip('add-format-chip-form', 'new-format-chip', 'deliverableFormats', 'manage-format-chips');
+
+    initLogoCropper();
+  }
+
+  function initLogoCropper() {
+    const fileInput = document.getElementById('logo-file-input');
+    const resetLogoBtn = document.getElementById('reset-logo-btn');
+    const dialog = document.getElementById('logo-crop-dialog');
+    const canvas = document.getElementById('logo-crop-canvas');
+    const zoomRange = document.getElementById('crop-zoom-range');
+    const resetPosBtn = document.getElementById('crop-reset-pos');
+    const saveBtn = document.getElementById('crop-save-btn');
+    const closeBtn = document.getElementById('close-crop-dialog');
+    const ratioBtns = document.querySelectorAll('[data-crop-ratio]');
+    if (!fileInput || !dialog || !canvas) return;
+
+    const STAGE = 300;
+    const RATIOS = {
+      '1:1': { w: 230, h: 230 },
+      '3:4': { w: 195, h: 260 },
+      '4:3': { w: 260, h: 195 }
+    };
+
+    const cropState = {
+      img: null,
+      ratioKey: '1:1',
+      zoom: 1,
+      offsetX: 0,
+      offsetY: 0,
+      dragging: false,
+      startX: 0,
+      startY: 0
+    };
+
+    function getCropBox() {
+      const dim = RATIOS[cropState.ratioKey] || RATIOS['1:1'];
+      return {
+        x: (STAGE - dim.w) / 2,
+        y: (STAGE - dim.h) / 2,
+        w: dim.w,
+        h: dim.h
+      };
+    }
+
+    function getScaleMetrics() {
+      const box = getCropBox();
+      const img = cropState.img;
+      const baseScale = Math.max(box.w / img.naturalWidth, box.h / img.naturalHeight);
+      const scale = baseScale * cropState.zoom;
+      const drawW = img.naturalWidth * scale;
+      const drawH = img.naturalHeight * scale;
+      const maxOffsetX = Math.max(0, (drawW - box.w) / 2);
+      const maxOffsetY = Math.max(0, (drawH - box.h) / 2);
+      cropState.offsetX = Math.max(-maxOffsetX, Math.min(maxOffsetX, cropState.offsetX));
+      cropState.offsetY = Math.max(-maxOffsetY, Math.min(maxOffsetY, cropState.offsetY));
+      const drawX = box.x + (box.w - drawW) / 2 + cropState.offsetX;
+      const drawY = box.y + (box.h - drawH) / 2 + cropState.offsetY;
+      return { box, scale, drawW, drawH, drawX, drawY };
+    }
+
+    function drawCropStage() {
+      if (!cropState.img) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const { box, drawW, drawH, drawX, drawY } = getScaleMetrics();
+
+      ctx.clearRect(0, 0, STAGE, STAGE);
+      ctx.fillStyle = '#0F1B36';
+      ctx.fillRect(0, 0, STAGE, STAGE);
+      ctx.drawImage(cropState.img, drawX, drawY, drawW, drawH);
+
+      // Darken outer margin outside crop box
+      ctx.fillStyle = 'rgba(15, 27, 54, 0.58)';
+      ctx.fillRect(0, 0, STAGE, box.y);
+      ctx.fillRect(0, box.y + box.h, STAGE, STAGE - (box.y + box.h));
+      ctx.fillRect(0, box.y, box.x, box.h);
+      ctx.fillRect(box.x + box.w, box.y, STAGE - (box.x + box.w), box.h);
+
+      // Crisp crop border & rule-of-thirds guides
+      ctx.strokeStyle = '#F7F3EE';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(box.x, box.y, box.w, box.h);
+
+      ctx.strokeStyle = 'rgba(247, 243, 238, 0.35)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 2; i += 1) {
+        const vx = box.x + (box.w * i) / 3;
+        const hy = box.y + (box.h * i) / 3;
+        ctx.beginPath();
+        ctx.moveTo(vx, box.y);
+        ctx.lineTo(vx, box.y + box.h);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(box.x, hy);
+        ctx.lineTo(box.x + box.w, hy);
+        ctx.stroke();
+      }
+    }
+
+    function resetTransform() {
+      cropState.zoom = 1;
+      cropState.offsetX = 0;
+      cropState.offsetY = 0;
+      if (zoomRange) zoomRange.value = '1';
+      drawCropStage();
+    }
+
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Pilih file gambar (PNG, JPG, WebP, atau GIF).');
+        fileInput.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          cropState.img = img;
+          cropState.ratioKey = '1:1';
+          ratioBtns.forEach((btn) => {
+            btn.setAttribute('aria-pressed', String(btn.dataset.cropRatio === '1:1'));
+          });
+          resetTransform();
+          dialog.showModal();
+        };
+        img.onerror = () => showToast('Gagal memuat gambar logo.');
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    ratioBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        cropState.ratioKey = btn.dataset.cropRatio;
+        ratioBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        drawCropStage();
+      });
+    });
+
+    zoomRange?.addEventListener('input', () => {
+      cropState.zoom = Number(zoomRange.value) || 1;
+      drawCropStage();
+    });
+
+    resetPosBtn?.addEventListener('click', resetTransform);
+
+    canvas.addEventListener('pointerdown', (e) => {
+      cropState.dragging = true;
+      cropState.startX = e.clientX;
+      cropState.startY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!cropState.dragging) return;
+      const rect = canvas.getBoundingClientRect();
+      const ratioScale = STAGE / Math.max(rect.width, 1);
+      cropState.offsetX += (e.clientX - cropState.startX) * ratioScale;
+      cropState.offsetY += (e.clientY - cropState.startY) * ratioScale;
+      cropState.startX = e.clientX;
+      cropState.startY = e.clientY;
+      drawCropStage();
+    });
+
+    function endDrag() {
+      cropState.dragging = false;
+    }
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+
+    closeBtn?.addEventListener('click', () => {
+      fileInput.value = '';
+      if (dialog.open) dialog.close();
+    });
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) {
+        fileInput.value = '';
+        dialog.close();
+      }
+    });
+
+    saveBtn?.addEventListener('click', () => {
+      if (!cropState.img) return;
+      const { box, scale, drawX, drawY } = getScaleMetrics();
+      const sx = Math.max(0, (box.x - drawX) / scale);
+      const sy = Math.max(0, (box.y - drawY) / scale);
+      const sw = Math.min(cropState.img.naturalWidth - sx, box.w / scale);
+      const sh = Math.min(cropState.img.naturalHeight - sy, box.h / scale);
+
+      const exportW = Math.round(box.w * 2);
+      const exportH = Math.round(box.h * 2);
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = exportW;
+      outCanvas.height = exportH;
+      const outCtx = outCanvas.getContext('2d');
+      if (!outCtx) return;
+
+      outCtx.drawImage(cropState.img, sx, sy, sw, sh, 0, 0, exportW, exportH);
+      let croppedUrl = outCanvas.toDataURL('image/webp', 0.88);
+      if (!croppedUrl.startsWith('data:image/webp')) {
+        croppedUrl = outCanvas.toDataURL('image/jpeg', 0.88);
+      }
+
+      const settings = Store.getSettings();
+      settings.logoData = croppedUrl;
+      if (!Store.saveSettings(settings)) {
+        showToast('Penyimpanan penuh. Coba hapus beberapa data katalog.');
+        return;
+      }
+
+      renderSettingsPanel();
+      Store.applyBrandLogo();
+      fileInput.value = '';
+      dialog.close();
+      showToast('Logo berhasil di-crop dan disimpan.');
+    });
+
+    resetLogoBtn?.addEventListener('click', () => {
+      const settings = Store.getSettings();
+      settings.logoData = '';
+      Store.saveSettings(settings);
+      fileInput.value = '';
+      renderSettingsPanel();
+      Store.applyBrandLogo();
+      showToast('Logo dikembalikan ke bawaan.');
+    });
   }
 
   function renderSettingsPanel() {
     const settings = Store.getSettings();
     const availInput = document.getElementById('setting-availability');
+    const logoPreview = document.getElementById('current-logo-preview');
     if (availInput) availInput.value = settings.availabilityText || '';
+    if (logoPreview) {
+      logoPreview.src = Store.isSafeImageSource(settings.logoData) ? settings.logoData : './assets/logo.jpg';
+    }
     renderChipManager('manage-style-chips', 'visualStyles');
     renderChipManager('manage-format-chips', 'deliverableFormats');
   }
@@ -744,6 +978,7 @@
   }
 
   function renderAllDashboardData() {
+    Store.applyBrandLogo();
     updateSummaryCounts();
     renderCatalogTable();
     renderBlogTable();

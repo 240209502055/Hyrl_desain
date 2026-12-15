@@ -257,6 +257,7 @@
 
   const DEFAULT_SETTINGS = {
     availabilityText: 'Slot Tersedia · Makassar & Remote',
+    logoData: '',
     visualStyles: ['Minimalis', 'Hangat & Estetik', 'Bold & Kekinian', 'Elegan', 'Playful'],
     deliverableFormats: ['Feed IG 4:5', 'Carousel Edukasi', 'Story / Ads 9:16', 'Logo & Brand Kit', 'Poster Event'],
     industries: ['UMKM F&B', 'Fashion Lokal', 'Startup', 'Event Organizer', 'Personal Brand'],
@@ -403,6 +404,20 @@
     return preset.svg;
   }
 
+  function applyBrandLogo() {
+    const settings = getSettings();
+    const customLogo = settings && settings.logoData;
+    const src = isSafeImageSource(customLogo) ? customLogo.trim() : './assets/logo.jpg';
+    document.querySelectorAll('.brand-logo').forEach((img) => {
+      img.src = src;
+    });
+    const favicon = document.querySelector('link[rel="icon"]');
+    if (favicon) {
+      favicon.href = src;
+    }
+    return src;
+  }
+
   global.HyrlStore = {
     STORAGE_KEYS,
     SVG_PRESETS,
@@ -420,6 +435,7 @@
     resetDemoData,
     escapeHtml,
     isSafeImageSource,
-    getArtworkMarkup
+    getArtworkMarkup,
+    applyBrandLogo
   };
 })(window);

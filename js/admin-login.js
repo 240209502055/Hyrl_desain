@@ -25,6 +25,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    Store.applyBrandLogo();
     if (hasActiveSession()) {
       global.location.replace('./admin.html');
       return;

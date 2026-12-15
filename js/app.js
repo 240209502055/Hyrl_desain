@@ -999,6 +999,7 @@
     state.blog = Store.getBlog();
     state.settings = Store.getSettings();
 
+    Store.applyBrandLogo();
     syncAvailabilityBadges();
     populateIndustryFilter();
     renderCatalogGrid();
