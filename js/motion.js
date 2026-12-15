@@ -247,7 +247,149 @@
     startLoop();
   }
 
+  function splitHeadingWords(el) {
+    const rawText = (el.textContent || '').trim();
+    if (!rawText) return [];
+    el.setAttribute('aria-label', rawText);
+    const words = rawText.split(/\s+/);
+    el.innerHTML = '';
+    const innerSpans = [];
+
+    words.forEach((word, index) => {
+      const mask = document.createElement('span');
+      mask.className = 'word-mask';
+      mask.setAttribute('aria-hidden', 'true');
+
+      const inner = document.createElement('span');
+      inner.className = 'word-inner';
+      inner.textContent = word;
+      mask.appendChild(inner);
+      el.appendChild(mask);
+      innerSpans.push(inner);
+
+      if (index < words.length - 1) {
+        el.appendChild(document.createTextNode(' '));
+      }
+    });
+
+    return innerSpans;
+  }
+
+  function initSmoothScrollAndHeadings() {
+    const motionQuery = global.matchMedia('(prefers-reduced-motion: reduce)');
+    if (motionQuery.matches) return;
+
+    let lenis = null;
+
+    if (typeof global.Lenis === 'function') {
+      lenis = new global.Lenis({
+        duration: 1.05,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+        touchMultiplier: 1.35
+      });
+
+      global.HyrlScroll = {
+        pause: () => lenis && lenis.stop(),
+        resume: () => lenis && lenis.start(),
+        scrollTo: (target, opts) => lenis && lenis.scrollTo(target, opts)
+      };
+
+      // Smooth anchor scrolling synced with Lenis
+      document.querySelectorAll('a[href^="#"]').forEach((link) => {
+        link.addEventListener('click', (e) => {
+          const href = link.getAttribute('href');
+          if (!href || href === '#') return;
+          const targetEl = document.querySelector(href);
+          if (!targetEl) return;
+          e.preventDefault();
+          lenis.scrollTo(targetEl, { offset: href === '#top' ? -96 : -88 });
+        });
+      });
+
+      // Pause Lenis while modal dialogs are open so modal content scrolls naturally
+      document.querySelectorAll('dialog.studio-dialog').forEach((dialog) => {
+        const obs = new MutationObserver(() => {
+          if (dialog.open) lenis.stop();
+          else lenis.start();
+        });
+        obs.observe(dialog, { attributes: true, attributeFilter: ['open'] });
+        dialog.addEventListener('close', () => lenis.start());
+      });
+    }
+
+    const hasGsap = typeof global.gsap !== 'undefined' && typeof global.ScrollTrigger !== 'undefined';
+
+    if (hasGsap) {
+      global.gsap.registerPlugin(global.ScrollTrigger);
+
+      if (lenis) {
+        lenis.on('scroll', global.ScrollTrigger.update);
+        global.gsap.ticker.add((time) => {
+          if (!document.hidden && !motionQuery.matches) {
+            lenis.raf(time * 1000);
+          }
+        });
+        global.gsap.ticker.lagSmoothing(0);
+      }
+
+      const heroTitle = document.querySelector('h1.hero-title');
+      if (heroTitle) {
+        const heroWords = splitHeadingWords(heroTitle);
+        if (heroWords.length > 0) {
+          global.gsap.from(heroWords, {
+            yPercent: 115,
+            opacity: 0,
+            duration: 0.72,
+            stagger: 0.08,
+            ease: 'power3.out',
+            clearProps: 'transform'
+          });
+        }
+      }
+
+      const sectionHeadings = document.querySelectorAll(
+        '#workflow-heading, #catalog-heading, #wizard-heading, #proof-heading, #blog-heading'
+      );
+
+      sectionHeadings.forEach((heading) => {
+        const words = splitHeadingWords(heading);
+        if (words.length === 0) return;
+
+        global.gsap.from(words, {
+          yPercent: 115,
+          opacity: 0,
+          duration: 0.68,
+          stagger: 0.065,
+          ease: 'power3.out',
+          clearProps: 'transform',
+          scrollTrigger: {
+            trigger: heading,
+            start: 'top 88%',
+            once: true
+          }
+        });
+      });
+    } else if (lenis) {
+      function lenisRaf(time) {
+        if (!document.hidden && !motionQuery.matches) {
+          lenis.raf(time);
+        }
+        global.requestAnimationFrame(lenisRaf);
+      }
+      global.requestAnimationFrame(lenisRaf);
+    }
+
+    motionQuery.addEventListener('change', (evt) => {
+      if (evt.matches && lenis) {
+        lenis.destroy();
+        lenis = null;
+      }
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    initSmoothScrollAndHeadings();
     initAmbientMotion();
   });
 })(window);
