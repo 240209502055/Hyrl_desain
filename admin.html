@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Demo · Hyrl Desain</title>
+  <meta name="description" content="Panel demonstrasi Hyrl Desain untuk mengelola katalog karya, catatan studio, template pertanyaan konsultasi, dan brief masuk." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#admin-main">Langsung ke konten admin</a>
+
+  <div class="demo-warning-banner" role="region" aria-label="Pemberitahuan keamanan mode demonstrasi">
+    <div class="container">
+      <strong>Pemberitahuan Mode Demonstrasi:</strong> Autentikasi dan penyimpanan pada halaman ini berjalan sepenuhnya di peramban (<code>localStorage</code>) untuk keperluan demo lokal. Sistem ini <strong>bukan autentikasi aman untuk produksi</strong> dan tidak terhubung ke server atau basis data.
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="./index.html" class="brand-mark" aria-label="Kembali ke Situs Publik Hyrl Desain">
+        <span class="brand-monogram" aria-hidden="true">HD</span>
+        <span>Hyrl Desain · Admin Demo</span>
+      </a>
+
+      <div style="display: flex; align-items: center; gap: 0.65rem;">
+        <a class="btn btn-sm btn-outline" href="./index.html">Lihat Situs Publik</a>
+        <button type="button" class="btn btn-sm btn-dark" id="admin-logout-btn" hidden>Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="admin-main">
+    <!-- Login View -->
+    <section id="admin-login-section" class="admin-login-wrap" aria-labelledby="login-heading">
+      <div class="admin-login-card">
+        <h1 id="login-heading" style="font-size: 1.75rem; margin-bottom: 0.45rem;">Masuk Panel Admin Demo</h1>
+        <p style="font-size: 0.92rem; margin-bottom: 1.15rem;">
+          Kelola katalog portofolio, microblog, opsi template konsultasi, dan daftar brief yang masuk dari wizard.
+        </p>
+
+        <div class="demo-cred-box">
+          <strong>Kredensial Demo:</strong><br />
+          Email: <code>admin@hyrldesain.demo</code><br />
+          Kata Sandi: <code>hyrl2026</code>
+        </div>
+
+        <form id="admin-login-form" novalidate>
+          <div class="field-block">
+            <label class="field-label" for="login-email">Email Demo</label>
+            <input id="login-email" class="input-control" type="email" autocomplete="username" placeholder="admin@hyrldesain.demo" required />
+          </div>
+
+          <div class="field-block">
+            <label class="field-label" for="login-password">Kata Sandi Demo</label>
+            <input id="login-password" class="input-control" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi demo" required />
+          </div>
+
+          <div id="login-error" class="validation-banner" role="alert" hidden></div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.25rem;">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">Masuk Dashboard</button>
+            <button type="button" class="btn btn-outline" id="fill-demo-btn">Isi Otomatis</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Dashboard View -->
+    <section id="admin-dashboard-section" class="admin-shell" hidden aria-labelledby="dashboard-heading">
+      <div class="container">
+        <div class="admin-topbar">
+          <div>
+            <h1 id="dashboard-heading" style="font-size: clamp(1.6rem, 3vw, 2.2rem); margin-bottom: 0.2rem;">Dashboard Studio Hyrl Desain</h1>
+            <p style="margin-bottom: 0; font-size: 0.92rem;">Perubahan tersimpan di <code>localStorage</code> peramban dan langsung tampil pada situs publik.</p>
+          </div>
+          <button type="button" class="btn btn-outline" id="reset-demo-btn">Reset Data Demo</button>
+        </div>
+
+        <div class="admin-summary-strip" aria-label="Ringkasan data tersimpan">
+          <div class="admin-count-card">
+            <span>Karya Katalog</span>
+            <strong id="count-catalog">0</strong>
+          </div>
+          <div class="admin-count-card">
+            <span>Catatan Microblog</span>
+            <strong id="count-blog">0</strong>
+          </div>
+          <div class="admin-count-card">
+            <span>Brief Klien Masuk</span>
+            <strong id="count-briefs">0</strong>
+          </div>
+          <div class="admin-count-card">
+            <span>Gaya &amp; Format Template</span>
+            <strong id="count-chips">0</strong>
+          </div>
+        </div>
+
+        <div class="admin-tabs" role="tablist" aria-label="Menu pengelolaan admin">
+          <button type="button" class="filter-tab" role="tab" data-admin-tab="catalog" aria-selected="true" aria-pressed="true">Katalog Desain</button>
+          <button type="button" class="filter-tab" role="tab" data-admin-tab="blog" aria-selected="false" aria-pressed="false">Catatan / Microblog</button>
+          <button type="button" class="filter-tab" role="tab" data-admin-tab="settings" aria-selected="false" aria-pressed="false">Template &amp; Slot Status</button>
+          <button type="button" class="filter-tab" role="tab" data-admin-tab="briefs" aria-selected="false" aria-pressed="false">Daftar Brief Masuk</button>
+        </div>
+
+        <!-- Tab 1: Catalog CRUD -->
+        <div class="admin-panel" id="panel-catalog" role="tabpanel">
+          <div class="admin-split">
+            <form id="catalog-crud-form" novalidate>
+              <h2 id="catalog-form-title" style="font-size: 1.35rem; margin-bottom: 1rem;">Tambah Karya Katalog</h2>
+              <input type="hidden" id="cat-id" />
+
+              <div class="field-block">
+                <label class="field-label" for="cat-title">Judul Karya *</label>
+                <input id="cat-title" class="input-control" type="text" placeholder="Contoh: Kedai Kopi Sapan · Seri Feed IG" required />
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field-block">
+                  <label class="field-label" for="cat-category">Kategori *</label>
+                  <select id="cat-category" class="select-control" required>
+                    <option value="Konten Sosial Media">Konten Sosial Media</option>
+                    <option value="Branding">Branding</option>
+                    <option value="Promo & Event">Promo &amp; Event</option>
+                  </select>
+                </div>
+                <div class="field-block">
+                  <label class="field-label" for="cat-industry">Industri *</label>
+                  <input id="cat-industry" class="input-control" type="text" placeholder="UMKM F&B" required />
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field-block">
+                  <label class="field-label" for="cat-style">Gaya Visual *</label>
+                  <input id="cat-style" class="input-control" type="text" placeholder="Hangat & Estetik" required />
+                </div>
+                <div class="field-block">
+                  <label class="field-label" for="cat-turnaround">Estimasi Durasi *</label>
+                  <input id="cat-turnaround" class="input-control" type="text" placeholder="2–3 hari kerja" required />
+                </div>
+              </div>
+
+              <div class="field-block">
+                <label class="field-label" for="cat-deliverables">Deliverables *</label>
+                <input id="cat-deliverables" class="input-control" type="text" placeholder="6 Feed IG, 2 Carousel, 3 Story" required />
+              </div>
+
+              <div class="field-block">
+                <label class="field-label" for="cat-summary">Ringkasan Proyek *</label>
+                <textarea id="cat-summary" class="textarea-control" placeholder="Deskripsi singkat arah visual dan tujuan karya..." required></textarea>
+              </div>
+
+              <div class="field-block">
+                <label class="field-label" for="cat-preset">Preset Artwork SVG (Offline-Ready)</label>
+                <select id="cat-preset" class="select-control"></select>
+              </div>
+
+              <div class="field-block">
+                <label class="field-label" for="cat-image-url">Atau URL Gambar Eksternal (Opsional)</label>
+                <input id="cat-image-url" class="input-control" type="url" placeholder="https://contoh.com/gambar.jpg" />
+              </div>
+
+              <div id="cat-form-error" class="validation-banner" role="alert" hidden></div>
+
+              <div style="display: flex; gap: 0.6rem; margin-top: 1rem;">
+                <button type="submit" class="btn btn-primary" id="cat-submit-btn">Simpan Karya</button>
+                <button type="button" class="btn btn-outline" id="cat-cancel-edit" hidden>Batal Edit</button>
+              </div>
+            </form>
+
+            <div>
+              <h2 style="font-size: 1.35rem; margin-bottom: 1rem;">Daftar Katalog Aktif</h2>
+              <div id="admin-catalog-state" class="ui-state-box" hidden></div>
+              <div class="table-scroll" id="admin-catalog-table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Judul Karya</th>
+                      <th>Kategori &amp; Industri</th>
+                      <th>Estimasi</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-catalog-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Microblog CRUD -->
+        <div class="admin-panel" id="panel-blog" role="tabpanel" hidden>
+          <div class="admin-split">
+            <form id="blog-crud-form" novalidate>
+              <h2 id="blog-form-title" style="font-size: 1.35rem; margin-bottom: 1rem;">Tambah Catatan Studio</h2>
+              <input type="hidden" id="blog-id" />
+
+              <div class="field-block">
+                <label class="field-label" for="blog-title">Judul Artikel *</label>
+                <input id="blog-title" class="input-control" type="text" placeholder="Contoh: Tips Memilih Warna Brand UMKM" required />
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field-block">
+                  <label class="field-label" for="blog-category">Kategori *</label>
+                  <input id="blog-category" class="input-control" type="text" placeholder="Tips Konten" required />
+                </div>
+                <div class="field-block">
+                  <label class="field-label" for="blog-date">Tanggal Terbit *</label>
+                  <input id="blog-date" class="input-control" type="date" required />
+                </div>
+              </div>
+
+              <div class="field-block">
+                <label class="field-label" for="blog-excerpt">Ringkasan Singkat *</label>
+                <textarea id="blog-excerpt" class="textarea-control" style="min-height: 75px;" placeholder="Ringkasan 1–2 kalimat untuk kartu artikel..." required></textarea>
+              </div>
+
+              <div class="field-block">
+                <label class="field-label" for="blog-content">Isi Lengkap Catatan *</label>
+                <textarea id="blog-content" class="textarea-control" style="min-height: 140px;" placeholder="Tuliskan catatan lengkap atau tips desain..." required></textarea>
+              </div>
+
+              <div id="blog-form-error" class="validation-banner" role="alert" hidden></div>
+
+              <div style="display: flex; gap: 0.6rem; margin-top: 1rem;">
+                <button type="submit" class="btn btn-primary" id="blog-submit-btn">Simpan Catatan</button>
+                <button type="button" class="btn btn-outline" id="blog-cancel-edit" hidden>Batal Edit</button>
+              </div>
+            </form>
+
+            <div>
+              <h2 style="font-size: 1.35rem; margin-bottom: 1rem;">Daftar Catatan / Microblog</h2>
+              <div id="admin-blog-state" class="ui-state-box" hidden></div>
+              <div class="table-scroll" id="admin-blog-table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Judul</th>
+                      <th>Kategori &amp; Tanggal</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-blog-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Template & Slot Status Manager -->
+        <div class="admin-panel" id="panel-settings" role="tabpanel" hidden>
+          <h2 style="font-size: 1.35rem; margin-bottom: 1rem;">Pengaturan Slot &amp; Chip Template Konsultasi</h2>
+
+          <form id="slot-settings-form" style="max-width: 560px; margin-bottom: 2rem;" novalidate>
+            <div class="field-block">
+              <label class="field-label" for="setting-availability">Teks Badge Ketersediaan Slot (Tampil di Header &amp; Hero)</label>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+                <input id="setting-availability" class="input-control" style="flex: 1 1 260px;" type="text" required />
+                <button type="submit" class="btn btn-primary">Simpan Status Slot</button>
+              </div>
+            </div>
+          </form>
+
+          <div style="display: grid; gap: 2rem;">
+            <div>
+              <h3 style="font-size: 1.15rem; margin-bottom: 0.4rem;">Chip Gaya Visual (Langkah 2 Wizard)</h3>
+              <p style="font-size: 0.875rem; margin-bottom: 0.75rem;">Klik edit untuk mengubah label atau tanda silang untuk menghapus. Perubahan langsung tampil di wizard publik.</p>
+              <div class="chip-manager-list" id="manage-style-chips"></div>
+              <form class="chip-inline-form" id="add-style-chip-form">
+                <label for="new-style-chip" class="sr-only">Tambah chip gaya visual</label>
+                <input id="new-style-chip" class="input-control" type="text" placeholder="Tambah gaya visual baru..." required />
+                <button type="submit" class="btn btn-dark">Tambah</button>
+              </form>
+            </div>
+
+            <div>
+              <h3 style="font-size: 1.15rem; margin-bottom: 0.4rem;">Chip Format Deliverable (Langkah 2 Wizard)</h3>
+              <p style="font-size: 0.875rem; margin-bottom: 0.75rem;">Atur opsi format desain yang bisa dipilih cepat oleh calon klien.</p>
+              <div class="chip-manager-list" id="manage-format-chips"></div>
+              <form class="chip-inline-form" id="add-format-chip-form">
+                <label for="new-format-chip" class="sr-only">Tambah chip format</label>
+                <input id="new-format-chip" class="input-control" type="text" placeholder="Tambah format baru..." required />
+                <button type="submit" class="btn btn-dark">Tambah</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Incoming Client Briefs -->
+        <div class="admin-panel" id="panel-briefs" role="tabpanel" hidden>
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+            <h2 style="font-size: 1.35rem; margin-bottom: 0;">Daftar Brief Masuk dari Wizard</h2>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <label for="brief-status-filter" style="font-size: 0.875rem; font-weight: 700;">Filter Status:</label>
+              <select id="brief-status-filter" class="select-control" style="width: auto;">
+                <option value="Semua">Semua Status</option>
+                <option value="Baru">Baru</option>
+                <option value="Didiskusikan">Didiskusikan</option>
+                <option value="Selesai">Selesai</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="admin-briefs-state" class="ui-state-box" hidden></div>
+          <div class="table-scroll" id="admin-briefs-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Brand &amp; Klien</th>
+                  <th>Layanan &amp; Estimasi</th>
+                  <th>Budget</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="admin-briefs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="brief-detail-dialog" class="studio-dialog" aria-labelledby="brief-detail-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h2 id="brief-detail-title" style="font-size: 1.4rem; margin-bottom: 0;">Detail Ringkasan Brief</h2>
+        <button type="button" class="dialog-close" id="close-brief-dialog">Tutup</button>
+      </div>
+      <pre id="brief-detail-pre" style="white-space: pre-wrap; font-family: var(--font-sans); font-size: 0.9rem; background: var(--bg-base); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border);"></pre>
+    </div>
+  </dialog>
+
+  <div id="toast-notice" class="toast-notice" role="status" aria-live="polite" hidden></div>
+
+  <script defer src="./js/data.js"></script>
+  <script defer src="./js/admin.js"></script>
+</body>
+</html>

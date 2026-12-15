@@ -1,0 +1,706 @@
+(function (global) {
+  'use strict';
+
+  const Store = global.HyrlStore;
+  if (!Store) return;
+
+  const DEMO_EMAIL = 'admin@hyrldesain.demo';
+  const DEMO_PASS = 'hyrl2026';
+
+  let toastTimer = null;
+  let activeTab = 'catalog';
+  let briefStatusFilter = 'Semua';
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast-notice');
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.hidden = true;
+    }, 3000);
+  }
+
+  function isLoggedIn() {
+    try {
+      return global.localStorage.getItem(Store.STORAGE_KEYS.ADMIN_SESSION) === 'demo_active';
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function setLoggedIn(active) {
+    try {
+      if (active) {
+        global.localStorage.setItem(Store.STORAGE_KEYS.ADMIN_SESSION, 'demo_active');
+      } else {
+        global.localStorage.removeItem(Store.STORAGE_KEYS.ADMIN_SESSION);
+      }
+    } catch (err) {
+      // Ignore storage errors in restricted environments
+    }
+  }
+
+  function updateAuthView() {
+    const authed = isLoggedIn();
+    const loginSec = document.getElementById('admin-login-section');
+    const dashSec = document.getElementById('admin-dashboard-section');
+    const logoutBtn = document.getElementById('admin-logout-btn');
+
+    if (loginSec) loginSec.hidden = authed;
+    if (dashSec) dashSec.hidden = !authed;
+    if (logoutBtn) logoutBtn.hidden = !authed;
+
+    if (authed) {
+      renderAllDashboardData();
+    }
+  }
+
+  function initLogin() {
+    const form = document.getElementById('admin-login-form');
+    const emailInput = document.getElementById('login-email');
+    const passInput = document.getElementById('login-password');
+    const errBox = document.getElementById('login-error');
+    const fillBtn = document.getElementById('fill-demo-btn');
+    const logoutBtn = document.getElementById('admin-logout-btn');
+
+    fillBtn?.addEventListener('click', () => {
+      if (emailInput) emailInput.value = DEMO_EMAIL;
+      if (passInput) passInput.value = DEMO_PASS;
+      if (errBox) errBox.hidden = true;
+    });
+
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = (emailInput?.value || '').trim().toLowerCase();
+      const pass = (passInput?.value || '').trim();
+
+      if (email === DEMO_EMAIL && pass === DEMO_PASS) {
+        if (errBox) errBox.hidden = true;
+        setLoggedIn(true);
+        updateAuthView();
+        showToast('Berhasil masuk ke Admin Demo.');
+      } else {
+        if (errBox) {
+          errBox.textContent = `Kredensial demo tidak cocok. Gunakan ${DEMO_EMAIL} dan ${DEMO_PASS}.`;
+          errBox.hidden = false;
+        }
+      }
+    });
+
+    logoutBtn?.addEventListener('click', () => {
+      setLoggedIn(false);
+      updateAuthView();
+      showToast('Sesi Admin Demo ditutup.');
+    });
+  }
+
+  function initTabs() {
+    const tabBtns = document.querySelectorAll('[data-admin-tab]');
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.adminTab;
+        tabBtns.forEach((b) => {
+          const isCurrent = b.dataset.adminTab === activeTab;
+          b.setAttribute('aria-selected', String(isCurrent));
+          b.setAttribute('aria-pressed', String(isCurrent));
+        });
+        document.querySelectorAll('.admin-panel').forEach((panel) => {
+          panel.hidden = panel.id !== `panel-${activeTab}`;
+        });
+      });
+    });
+  }
+
+  function updateSummaryCounts() {
+    const catalog = Store.getCatalog();
+    const blog = Store.getBlog();
+    const briefs = Store.getBriefs();
+    const settings = Store.getSettings();
+
+    document.getElementById('count-catalog').textContent = String(catalog.length);
+    document.getElementById('count-blog').textContent = String(blog.length);
+    document.getElementById('count-briefs').textContent = String(briefs.length);
+    const chipTotal = (settings.visualStyles?.length || 0) + (settings.deliverableFormats?.length || 0);
+    document.getElementById('count-chips').textContent = String(chipTotal);
+  }
+
+  /* ========================================================================
+     Tab 1: Catalog CRUD
+     ======================================================================== */
+
+  function populatePresetSelect() {
+    const select = document.getElementById('cat-preset');
+    if (!select) return;
+    select.innerHTML = '';
+    Object.entries(Store.SVG_PRESETS).forEach(([key, obj]) => {
+      const opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = obj.label;
+      select.appendChild(opt);
+    });
+  }
+
+  function resetCatalogForm() {
+    document.getElementById('cat-id').value = '';
+    document.getElementById('catalog-crud-form').reset();
+    document.getElementById('catalog-form-title').textContent = 'Tambah Karya Katalog';
+    document.getElementById('cat-submit-btn').textContent = 'Simpan Karya';
+    document.getElementById('cat-cancel-edit').hidden = true;
+    document.getElementById('cat-form-error').hidden = true;
+  }
+
+  function renderCatalogTable() {
+    const catalog = Store.getCatalog();
+    const tbody = document.getElementById('admin-catalog-tbody');
+    const stateBox = document.getElementById('admin-catalog-state');
+    const wrap = document.getElementById('admin-catalog-table-wrap');
+    if (!tbody || !stateBox || !wrap) return;
+
+    if (catalog.length === 0) {
+      wrap.hidden = true;
+      stateBox.hidden = false;
+      stateBox.innerHTML = `
+        <h3>Katalog Masih Kosong</h3>
+        <p>Tambahkan karya baru melalui formulir di samping atau klik Reset Data Demo untuk memulihkan 6 contoh portofolio.</p>
+      `;
+      return;
+    }
+
+    wrap.hidden = false;
+    stateBox.hidden = true;
+
+    tbody.innerHTML = catalog
+      .map(
+        (item) => `
+          <tr>
+            <td>
+              <strong>${Store.escapeHtml(item.title)}</strong><br />
+              <span style="font-size: 0.8rem; color: var(--ink-muted);">${Store.escapeHtml(item.style)}</span>
+            </td>
+            <td>
+              <span class="tag-pill is-olive">${Store.escapeHtml(item.category)}</span><br />
+              <span style="font-size: 0.8rem;">${Store.escapeHtml(item.industry)}</span>
+            </td>
+            <td>${Store.escapeHtml(item.turnaround)}</td>
+            <td>
+              <div class="admin-row-actions">
+                <button type="button" class="btn btn-sm btn-outline" data-edit-cat="${Store.escapeHtml(item.id)}">Edit</button>
+                <button type="button" class="btn btn-sm btn-dark" data-del-cat="${Store.escapeHtml(item.id)}">Hapus</button>
+              </div>
+            </td>
+          </tr>
+        `
+      )
+      .join('');
+
+    tbody.querySelectorAll('[data-edit-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = Store.getCatalog().find((c) => c.id === btn.dataset.editCat);
+        if (!item) return;
+        document.getElementById('cat-id').value = item.id;
+        document.getElementById('cat-title').value = item.title;
+        document.getElementById('cat-category').value = item.category;
+        document.getElementById('cat-industry').value = item.industry;
+        document.getElementById('cat-style').value = item.style;
+        document.getElementById('cat-turnaround').value = item.turnaround;
+        document.getElementById('cat-deliverables').value = item.deliverables;
+        document.getElementById('cat-summary').value = item.summary;
+        document.getElementById('cat-preset').value = item.presetKey || 'kopi-daeng';
+        document.getElementById('cat-image-url').value = item.imageUrl || '';
+
+        document.getElementById('catalog-form-title').textContent = 'Edit Karya Katalog';
+        document.getElementById('cat-submit-btn').textContent = 'Perbarui Karya';
+        document.getElementById('cat-cancel-edit').hidden = false;
+        document.getElementById('cat-title').focus();
+      });
+    });
+
+    tbody.querySelectorAll('[data-del-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = Store.getCatalog().filter((c) => c.id !== btn.dataset.delCat);
+        Store.saveCatalog(next);
+        renderCatalogTable();
+        updateSummaryCounts();
+        showToast('Karya berhasil dihapus dari katalog.');
+      });
+    });
+  }
+
+  function initCatalogCrud() {
+    populatePresetSelect();
+
+    document.getElementById('cat-cancel-edit')?.addEventListener('click', resetCatalogForm);
+
+    document.getElementById('catalog-crud-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('cat-form-error');
+      const id = document.getElementById('cat-id').value.trim();
+      const title = document.getElementById('cat-title').value.trim();
+      const category = document.getElementById('cat-category').value;
+      const industry = document.getElementById('cat-industry').value.trim();
+      const style = document.getElementById('cat-style').value.trim();
+      const turnaround = document.getElementById('cat-turnaround').value.trim();
+      const deliverables = document.getElementById('cat-deliverables').value.trim();
+      const summary = document.getElementById('cat-summary').value.trim();
+      const presetKey = document.getElementById('cat-preset').value;
+      const imageUrl = document.getElementById('cat-image-url').value.trim();
+
+      if (!title || !industry || !style || !turnaround || !deliverables || !summary) {
+        errBox.textContent = 'Lengkapi seluruh kolom bertanda bintang (*) sebelum menyimpan karya.';
+        errBox.hidden = false;
+        return;
+      }
+      if (imageUrl && !/^https?:\/\//i.test(imageUrl)) {
+        errBox.textContent = 'URL gambar opsional harus diawali dengan http:// atau https://.';
+        errBox.hidden = false;
+        return;
+      }
+
+      errBox.hidden = true;
+      const catalog = Store.getCatalog();
+      const payload = {
+        id: id || `cat-${Date.now()}`,
+        title,
+        category,
+        industry,
+        style,
+        turnaround,
+        deliverables,
+        summary,
+        presetKey,
+        imageUrl
+      };
+
+      if (id) {
+        const idx = catalog.findIndex((c) => c.id === id);
+        if (idx >= 0) catalog[idx] = payload;
+      } else {
+        catalog.unshift(payload);
+      }
+
+      Store.saveCatalog(catalog);
+      resetCatalogForm();
+      renderCatalogTable();
+      updateSummaryCounts();
+      showToast(id ? 'Karya katalog diperbarui.' : 'Karya baru ditambahkan ke katalog.');
+    });
+  }
+
+  /* ========================================================================
+     Tab 2: Microblog CRUD
+     ======================================================================== */
+
+  function resetBlogForm() {
+    document.getElementById('blog-id').value = '';
+    document.getElementById('blog-crud-form').reset();
+    document.getElementById('blog-date').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('blog-form-title').textContent = 'Tambah Catatan Studio';
+    document.getElementById('blog-submit-btn').textContent = 'Simpan Catatan';
+    document.getElementById('blog-cancel-edit').hidden = true;
+    document.getElementById('blog-form-error').hidden = true;
+  }
+
+  function renderBlogTable() {
+    const posts = Store.getBlog();
+    const tbody = document.getElementById('admin-blog-tbody');
+    const stateBox = document.getElementById('admin-blog-state');
+    const wrap = document.getElementById('admin-blog-table-wrap');
+    if (!tbody || !stateBox || !wrap) return;
+
+    if (posts.length === 0) {
+      wrap.hidden = true;
+      stateBox.hidden = false;
+      stateBox.innerHTML = `
+        <h3>Belum Ada Catatan Studio</h3>
+        <p>Buat catatan baru lewat formulir di sebelah kiri agar tampil pada bagian Catatan di halaman publik.</p>
+      `;
+      return;
+    }
+
+    wrap.hidden = false;
+    stateBox.hidden = true;
+
+    tbody.innerHTML = posts
+      .map(
+        (post) => `
+          <tr>
+            <td><strong>${Store.escapeHtml(post.title)}</strong></td>
+            <td>
+              <span class="tag-pill">${Store.escapeHtml(post.category)}</span><br />
+              <span style="font-size: 0.8rem;">${Store.escapeHtml(post.date)}</span>
+            </td>
+            <td>
+              <div class="admin-row-actions">
+                <button type="button" class="btn btn-sm btn-outline" data-edit-blog="${Store.escapeHtml(post.id)}">Edit</button>
+                <button type="button" class="btn btn-sm btn-dark" data-del-blog="${Store.escapeHtml(post.id)}">Hapus</button>
+              </div>
+            </td>
+          </tr>
+        `
+      )
+      .join('');
+
+    tbody.querySelectorAll('[data-edit-blog]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const post = Store.getBlog().find((p) => p.id === btn.dataset.editBlog);
+        if (!post) return;
+        document.getElementById('blog-id').value = post.id;
+        document.getElementById('blog-title').value = post.title;
+        document.getElementById('blog-category').value = post.category;
+        document.getElementById('blog-date').value = post.date;
+        document.getElementById('blog-excerpt').value = post.excerpt;
+        document.getElementById('blog-content').value = post.content;
+
+        document.getElementById('blog-form-title').textContent = 'Edit Catatan Studio';
+        document.getElementById('blog-submit-btn').textContent = 'Perbarui Catatan';
+        document.getElementById('blog-cancel-edit').hidden = false;
+        document.getElementById('blog-title').focus();
+      });
+    });
+
+    tbody.querySelectorAll('[data-del-blog]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = Store.getBlog().filter((p) => p.id !== btn.dataset.delBlog);
+        Store.saveBlog(next);
+        renderBlogTable();
+        updateSummaryCounts();
+        showToast('Catatan dihapus.');
+      });
+    });
+  }
+
+  function initBlogCrud() {
+    document.getElementById('blog-date').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('blog-cancel-edit')?.addEventListener('click', resetBlogForm);
+
+    document.getElementById('blog-crud-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('blog-form-error');
+      const id = document.getElementById('blog-id').value.trim();
+      const title = document.getElementById('blog-title').value.trim();
+      const category = document.getElementById('blog-category').value.trim();
+      const date = document.getElementById('blog-date').value;
+      const excerpt = document.getElementById('blog-excerpt').value.trim();
+      const content = document.getElementById('blog-content').value.trim();
+
+      if (!title || !category || !date || !excerpt || !content) {
+        errBox.textContent = 'Isi semua kolom catatan studio terlebih dahulu.';
+        errBox.hidden = false;
+        return;
+      }
+
+      errBox.hidden = true;
+      const posts = Store.getBlog();
+      const payload = {
+        id: id || `blog-${Date.now()}`,
+        title,
+        category,
+        date,
+        excerpt,
+        content
+      };
+
+      if (id) {
+        const idx = posts.findIndex((p) => p.id === id);
+        if (idx >= 0) posts[idx] = payload;
+      } else {
+        posts.unshift(payload);
+      }
+
+      Store.saveBlog(posts);
+      resetBlogForm();
+      renderBlogTable();
+      updateSummaryCounts();
+      showToast(id ? 'Catatan studio diperbarui.' : 'Catatan studio diterbitkan.');
+    });
+  }
+
+  /* ========================================================================
+     Tab 3: Template Chips & Slot Availability Manager
+     ======================================================================== */
+
+  function renderChipManager(containerId, settingKey) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    const settings = Store.getSettings();
+    const list = settings[settingKey] || [];
+
+    if (list.length === 0) {
+      container.innerHTML = '<span style="font-size: 0.85rem; color: var(--ink-muted);">Belum ada chip aktif. Tambahkan minimal 1 chip di bawah.</span>';
+      return;
+    }
+
+    container.innerHTML = list
+      .map(
+        (label, idx) => `
+          <span class="chip-manage-pill" data-chip-idx="${idx}">
+            <span class="chip-label-text">${Store.escapeHtml(label)}</span>
+            <button type="button" class="ref-remove" data-edit-chip="${idx}" aria-label="Edit ${Store.escapeHtml(label)}" title="Edit">&#9998;</button>
+            <button type="button" class="ref-remove" data-del-chip="${idx}" aria-label="Hapus ${Store.escapeHtml(label)}" title="Hapus">&times;</button>
+          </span>
+        `
+      )
+      .join('');
+
+    container.querySelectorAll('[data-del-chip]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.delChip);
+        const current = Store.getSettings();
+        if ((current[settingKey] || []).length <= 1) {
+          showToast('Sisakan minimal 1 opsi agar wizard tetap memiliki pilihan.');
+          return;
+        }
+        current[settingKey] = current[settingKey].filter((_, i) => i !== idx);
+        Store.saveSettings(current);
+        renderChipManager(containerId, settingKey);
+        updateSummaryCounts();
+        showToast('Opsi chip dihapus.');
+      });
+    });
+
+    container.querySelectorAll('[data-edit-chip]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.editChip);
+        const pill = btn.closest('.chip-manage-pill');
+        const current = Store.getSettings();
+        const oldVal = current[settingKey][idx];
+        if (!pill) return;
+
+        pill.innerHTML = `
+          <input type="text" class="input-control" style="min-height: 34px; padding: 0.25rem 0.5rem; width: 150px;" value="${Store.escapeHtml(oldVal)}" aria-label="Ubah teks chip" />
+          <button type="button" class="btn btn-sm btn-primary" style="min-height: 34px; padding: 0.2rem 0.6rem;">Simpan</button>
+        `;
+        const input = pill.querySelector('input');
+        const saveBtn = pill.querySelector('button');
+        input.focus();
+
+        function commitEdit() {
+          const val = input.value.trim();
+          if (!val) {
+            renderChipManager(containerId, settingKey);
+            return;
+          }
+          current[settingKey][idx] = val;
+          Store.saveSettings(current);
+          renderChipManager(containerId, settingKey);
+          showToast('Label chip diperbarui.');
+        }
+
+        saveBtn.addEventListener('click', commitEdit);
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            commitEdit();
+          } else if (e.key === 'Escape') {
+            renderChipManager(containerId, settingKey);
+          }
+        });
+      });
+    });
+  }
+
+  function initSettingsManager() {
+    const slotForm = document.getElementById('slot-settings-form');
+    const availInput = document.getElementById('setting-availability');
+
+    slotForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = availInput.value.trim();
+      if (!text) {
+        showToast('Teks status slot tidak boleh kosong.');
+        return;
+      }
+      const settings = Store.getSettings();
+      settings.availabilityText = text;
+      Store.saveSettings(settings);
+      showToast('Status ketersediaan slot diperbarui di halaman publik.');
+    });
+
+    function bindAddChip(formId, inputId, settingKey, containerId) {
+      document.getElementById(formId)?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById(inputId);
+        const val = input.value.trim();
+        if (!val) return;
+        const settings = Store.getSettings();
+        settings[settingKey] = [...(settings[settingKey] || []), val];
+        Store.saveSettings(settings);
+        input.value = '';
+        renderChipManager(containerId, settingKey);
+        updateSummaryCounts();
+        showToast(`"${val}" ditambahkan ke opsi wizard.`);
+      });
+    }
+
+    bindAddChip('add-style-chip-form', 'new-style-chip', 'visualStyles', 'manage-style-chips');
+    bindAddChip('add-format-chip-form', 'new-format-chip', 'deliverableFormats', 'manage-format-chips');
+  }
+
+  function renderSettingsPanel() {
+    const settings = Store.getSettings();
+    const availInput = document.getElementById('setting-availability');
+    if (availInput) availInput.value = settings.availabilityText || '';
+    renderChipManager('manage-style-chips', 'visualStyles');
+    renderChipManager('manage-format-chips', 'deliverableFormats');
+  }
+
+  /* ========================================================================
+     Tab 4: Client Briefs Viewer
+     ======================================================================== */
+
+  function renderBriefsTable() {
+    const briefs = Store.getBriefs();
+    const tbody = document.getElementById('admin-briefs-tbody');
+    const stateBox = document.getElementById('admin-briefs-state');
+    const wrap = document.getElementById('admin-briefs-table-wrap');
+    if (!tbody || !stateBox || !wrap) return;
+
+    const filtered =
+      briefStatusFilter === 'Semua'
+        ? briefs
+        : briefs.filter((b) => b.status === briefStatusFilter);
+
+    if (filtered.length === 0) {
+      wrap.hidden = true;
+      stateBox.hidden = false;
+      stateBox.innerHTML = `
+        <h3>${briefs.length === 0 ? 'Belum Ada Brief Masuk' : 'Tidak Ada Brief dengan Status Ini'}</h3>
+        <p>${
+          briefs.length === 0
+            ? 'Saat calon klien mengisi Wizard Konsultasi di situs publik dan menekan tombol aksi brief, salinan ringkasan akan otomatis tercatat di sini.'
+            : 'Coba ubah filter status di pojok kanan atas untuk melihat brief lainnya.'
+        }</p>
+        ${briefs.length === 0 ? '<a class="btn btn-primary" href="./index.html#konsultasi">Uji Wizard Konsultasi</a>' : ''}
+      `;
+      return;
+    }
+
+    wrap.hidden = false;
+    stateBox.hidden = true;
+
+    tbody.innerHTML = filtered
+      .map(
+        (b) => `
+          <tr>
+            <td>
+              <strong>${Store.escapeHtml(b.brandName)}</strong><br />
+              <span>${Store.escapeHtml(b.clientName)} · ${Store.escapeHtml(b.clientContact)}</span><br />
+              <span style="font-size: 0.75rem; color: var(--ink-muted);">Kanal: ${Store.escapeHtml(b.channel || 'Wizard')}</span>
+            </td>
+            <td>
+              <strong>${Store.escapeHtml(b.service)}</strong><br />
+              <span style="font-size: 0.8rem;">${Store.escapeHtml(b.turnaround)}</span>
+            </td>
+            <td>${Store.escapeHtml(b.budget)}</td>
+            <td>
+              <select class="select-control" style="min-height: 38px; padding: 0.25rem 0.5rem;" data-status-brief="${Store.escapeHtml(b.id)}" aria-label="Status brief ${Store.escapeHtml(b.brandName)}">
+                <option value="Baru" ${b.status === 'Baru' ? 'selected' : ''}>Baru</option>
+                <option value="Didiskusikan" ${b.status === 'Didiskusikan' ? 'selected' : ''}>Didiskusikan</option>
+                <option value="Selesai" ${b.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
+              </select>
+            </td>
+            <td>
+              <div class="admin-row-actions">
+                <button type="button" class="btn btn-sm btn-outline" data-view-brief="${Store.escapeHtml(b.id)}">Lihat</button>
+                <button type="button" class="btn btn-sm btn-outline" data-copy-brief="${Store.escapeHtml(b.id)}">Salin</button>
+                <button type="button" class="btn btn-sm btn-dark" data-del-brief="${Store.escapeHtml(b.id)}">Hapus</button>
+              </div>
+            </td>
+          </tr>
+        `
+      )
+      .join('');
+
+    tbody.querySelectorAll('[data-status-brief]').forEach((sel) => {
+      sel.addEventListener('change', () => {
+        const list = Store.getBriefs();
+        const target = list.find((item) => item.id === sel.dataset.statusBrief);
+        if (target) {
+          target.status = sel.value;
+          Store.saveBriefs(list);
+          showToast(`Status brief "${target.brandName}" diubah menjadi ${sel.value}.`);
+        }
+      });
+    });
+
+    tbody.querySelectorAll('[data-view-brief]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const brief = Store.getBriefs().find((item) => item.id === btn.dataset.viewBrief);
+        const dialog = document.getElementById('brief-detail-dialog');
+        if (!brief || !dialog) return;
+        document.getElementById('brief-detail-title').textContent = `Brief · ${brief.brandName}`;
+        document.getElementById('brief-detail-pre').textContent = brief.summaryText || '';
+        dialog.showModal();
+      });
+    });
+
+    tbody.querySelectorAll('[data-copy-brief]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const brief = Store.getBriefs().find((item) => item.id === btn.dataset.copyBrief);
+        if (!brief) return;
+        try {
+          await navigator.clipboard.writeText(brief.summaryText || '');
+          showToast('Teks brief berhasil disalin.');
+        } catch (err) {
+          showToast('Klik "Lihat" untuk menyalin teks brief secara manual.');
+        }
+      });
+    });
+
+    tbody.querySelectorAll('[data-del-brief]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = Store.getBriefs().filter((item) => item.id !== btn.dataset.delBrief);
+        Store.saveBriefs(next);
+        renderBriefsTable();
+        updateSummaryCounts();
+        showToast('Brief dihapus dari daftar.');
+      });
+    });
+  }
+
+  function initBriefsTab() {
+    document.getElementById('brief-status-filter')?.addEventListener('change', (e) => {
+      briefStatusFilter = e.target.value;
+      renderBriefsTable();
+    });
+
+    const closeBtn = document.getElementById('close-brief-dialog');
+    const dialog = document.getElementById('brief-detail-dialog');
+    closeBtn?.addEventListener('click', () => {
+      if (dialog?.open) dialog.close();
+    });
+    dialog?.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+  }
+
+  function renderAllDashboardData() {
+    updateSummaryCounts();
+    renderCatalogTable();
+    renderBlogTable();
+    renderSettingsPanel();
+    renderBriefsTable();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initLogin();
+    initTabs();
+    initCatalogCrud();
+    initBlogCrud();
+    initSettingsManager();
+    initBriefsTab();
+
+    document.getElementById('reset-demo-btn')?.addEventListener('click', () => {
+      Store.resetDemoData();
+      resetCatalogForm();
+      resetBlogForm();
+      renderAllDashboardData();
+      showToast('Seluruh data demo dikembalikan ke kondisi awal.');
+    });
+
+    updateAuthView();
+  });
+})(window);

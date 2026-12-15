@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hyrl Desain · Katalog Desain Sosial Media &amp; Branding Makassar</title>
+  <meta name="description" content="Hyrl Desain membantu UMKM, brand lokal, startup, dan event organizer di Makassar memilih referensi visual dan menyusun brief desain siap diskusi dalam 2 menit." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Langsung ke konten utama</a>
+
+  <!-- Scroll-responsive 3D ambient motion canvas (WebGPURenderer -> WebGLRenderer -> static CSS fallback) -->
+  <canvas id="bg-motion-canvas" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-mark" aria-label="Hyrl Desain Beranda">
+        <span class="brand-monogram" aria-hidden="true">HD</span>
+        <span>Hyrl Desain</span>
+      </a>
+
+      <nav class="nav-desktop" aria-label="Navigasi utama">
+        <a class="nav-link" href="#katalog">Katalog</a>
+        <a class="nav-link" href="#konsultasi">Konsultasi</a>
+        <a class="nav-link" href="#catatan">Catatan</a>
+      </nav>
+
+      <div class="header-actions">
+        <span class="availability-pill" id="header-availability-pill">
+          <span class="availability-dot" aria-hidden="true"></span>
+          <span class="availability-text">Slot Tersedia · Makassar &amp; Remote</span>
+        </span>
+        <a class="btn btn-primary" href="#konsultasi">Mulai Konsultasi</a>
+      </div>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        id="mobile-menu-toggle"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+        aria-label="Buka menu navigasi"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="mobile-drawer" id="mobile-drawer">
+      <a class="nav-link" href="#katalog">Katalog</a>
+      <a class="nav-link" href="#konsultasi">Konsultasi</a>
+      <a class="nav-link" href="#catatan">Catatan</a>
+      <span class="availability-pill" id="mobile-availability-pill">
+        <span class="availability-dot" aria-hidden="true"></span>
+        <span class="availability-text">Slot Tersedia · Makassar &amp; Remote</span>
+      </span>
+      <a class="btn btn-primary" href="#konsultasi">Mulai Konsultasi</a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section class="section-hero" id="top">
+      <div class="container hero-grid">
+        <div>
+          <h1 class="hero-title">Visual Terarah, Diskusi Lebih Cepat.</h1>
+          <p class="hero-sub">
+            Jelajahi katalog desain konten sosial media dan branding dari Hyrl Desain Makassar, lalu tandai karya favorit sebagai referensi. UMKM, brand lokal, startup, hingga event organizer bisa menyusun ringkasan brief siap eksekusi dalam dua menit tanpa chat bolak-balik.
+          </p>
+          <div class="hero-cta-row">
+            <a class="btn btn-primary" href="#konsultasi">Mulai Konsultasi</a>
+            <a class="btn btn-outline" href="#katalog">Lihat Katalog Karya</a>
+          </div>
+          <div class="hero-status-note">
+            <span class="availability-pill" id="hero-availability-pill">
+              <span class="availability-dot" aria-hidden="true"></span>
+              <span class="availability-text">Slot Tersedia · Makassar &amp; Remote</span>
+            </span>
+          </div>
+        </div>
+
+        <aside class="hero-mockup" aria-label="Pratinjau interaktif katalog dan ringkasan brief">
+          <div class="hero-mockup-top">
+            <span class="hero-mockup-label">Simulasi Alur Katalog ke Brief</span>
+            <div class="hero-mockup-tabs" role="group" aria-label="Pilih contoh layanan">
+              <button type="button" class="hero-chip-btn is-active" data-hero-mode="sosmed">Sosmed</button>
+              <button type="button" class="hero-chip-btn" data-hero-mode="branding">Branding</button>
+              <button type="button" class="hero-chip-btn" data-hero-mode="event">Event</button>
+            </div>
+          </div>
+
+          <div class="hero-mockup-split">
+            <div class="hero-card-preview">
+              <div class="hero-card-art" id="hero-preview-art"></div>
+              <div class="hero-card-meta">
+                <strong id="hero-preview-title">Kopi Daeng Roastery</strong>
+                <span id="hero-preview-sub">Konten Sosial Media · UMKM F&amp;B</span>
+              </div>
+            </div>
+
+            <div class="hero-brief-mini">
+              <div>
+                <h3>Ringkasan Brief Siap Kirim</h3>
+                <ul class="hero-brief-list">
+                  <li><span>Layanan</span><strong id="hero-brief-service">Konten Sosial Media</strong></li>
+                  <li><span>Gaya Visual</span><strong id="hero-brief-style">Hangat &amp; Estetik</strong></li>
+                  <li><span>Format</span><strong id="hero-brief-format">Feed 4:5 &amp; Carousel</strong></li>
+                  <li><span>Aset</span><strong id="hero-brief-assets">Foto produk siap</strong></li>
+                </ul>
+              </div>
+              <div class="hero-brief-eta" id="hero-brief-eta">Estimasi: 2–3 hari kerja</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- About & Core Benefits (Asymmetric Bento) -->
+    <section class="section-workflow" aria-labelledby="workflow-heading">
+      <div class="container bento-asymmetric">
+        <article class="bento-studio-intro">
+          <div>
+            <h2 id="workflow-heading">Studio Desain Makassar yang Menjaga Waktu Anda</h2>
+            <p>
+              Hyrl Desain memadukan kurasi portofolio dan template brief terstruktur agar pemilik usaha tidak perlu bingung menjelaskan selera visual dari nol.
+            </p>
+          </div>
+          <ol class="workflow-steps-mini">
+            <li>
+              <span class="step-num" aria-hidden="true">01</span>
+              <div>
+                <strong>Pilih Referensi Katalog</strong>
+                <span>Tandai hingga 3 karya yang paling mendekati karakter merek Anda.</span>
+              </div>
+            </li>
+            <li>
+              <span class="step-num" aria-hidden="true">02</span>
+              <div>
+                <strong>Isi Template 4 Langkah</strong>
+                <span>Pilih segmen usaha, gaya visual, kesiapan aset, dan rentang anggaran.</span>
+              </div>
+            </li>
+            <li>
+              <span class="step-num" aria-hidden="true">03</span>
+              <div>
+                <strong>Kirim Brief Siap Diskusi</strong>
+                <span>Kirim ringkasan terformat ke WhatsApp, Email, atau simpan sebagai PDF.</span>
+              </div>
+            </li>
+          </ol>
+        </article>
+
+        <article class="bento-flagship">
+          <div>
+            <h3>Katalog Siap Pilih Referensi</h3>
+            <p>
+              Klien dapat langsung menandai gaya desain favorit dari portofolio Konten Sosial Media, Branding, maupun Promo &amp; Event agar diskusi awal langsung sepaham.
+            </p>
+          </div>
+          <a class="btn btn-dark" href="#katalog">Pilih Referensi</a>
+        </article>
+
+        <article class="bento-compact">
+          <h3>Brief Cepat Tanpa Ribet</h3>
+          <p>
+            Pertanyaan template terarah yang merangkum layanan, format konten, dan kesiapan materi dalam dua menit.
+          </p>
+        </article>
+
+        <article class="bento-compact is-olive">
+          <h3>Estimasi Jelas &amp; Transparan</h3>
+          <p>
+            Langsung tampil estimasi waktu pengerjaan: 2–3 hari kerja untuk konten sosmed, dan 7–14 hari kerja untuk branding.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Interactive Design Catalog Showcase -->
+    <section class="section-catalog" id="katalog" aria-labelledby="catalog-heading">
+      <div class="container">
+        <div class="section-head-split">
+          <div>
+            <h2 id="catalog-heading">Katalog Karya &amp; Referensi Desain</h2>
+            <p>
+              Saring berdasarkan kategori layanan atau bidang usaha, buka detail proyek, lalu klik tombol referensi untuk menempelkannya ke formulir konsultasi.
+            </p>
+          </div>
+          <div class="ref-counter-bar" aria-live="polite">
+            <span>Referensi Terpilih:</span>
+            <span class="ref-count-pill" id="catalog-ref-counter">0 / 3</span>
+            <a class="btn btn-sm btn-outline" href="#konsultasi">Ke Brief</a>
+          </div>
+        </div>
+
+        <div class="filter-toolbar" role="region" aria-label="Filter katalog desain">
+          <div class="filter-group" id="category-filter-group" role="group" aria-label="Filter kategori layanan">
+            <button type="button" class="filter-tab" data-category="Semua" aria-pressed="true">Semua</button>
+            <button type="button" class="filter-tab" data-category="Konten Sosial Media" aria-pressed="false">Konten Sosial Media</button>
+            <button type="button" class="filter-tab" data-category="Branding" aria-pressed="false">Branding</button>
+            <button type="button" class="filter-tab" data-category="Promo & Event" aria-pressed="false">Promo &amp; Event</button>
+          </div>
+
+          <div class="industry-select-wrap">
+            <label for="industry-filter">Industri:</label>
+            <select id="industry-filter" class="select-control">
+              <option value="Semua">Semua Industri</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="catalog-state" class="ui-state-box" hidden aria-live="polite"></div>
+        <div id="catalog-grid" class="catalog-grid"></div>
+      </div>
+    </section>
+
+    <!-- Smart Pre-Consultation Wizard & Auto-Summary -->
+    <section class="section-wizard" id="konsultasi" aria-labelledby="wizard-heading">
+      <div class="container">
+        <div class="section-head-split">
+          <div>
+            <h2 id="wizard-heading">Wizard Pra-Konsultasi &amp; Generator Brief</h2>
+            <p>
+              Lengkapi empat langkah singkat berikut. Ringkasan brief dan estimasi waktu pengerjaan akan tersusun otomatis di panel sebelah kanan.
+            </p>
+          </div>
+        </div>
+
+        <div class="wizard-workspace">
+          <!-- Left: 4-Step Interactive Wizard -->
+          <div class="wizard-card">
+            <div class="step-indicators" role="tablist" aria-label="Langkah konsultasi">
+              <button type="button" class="step-btn" data-step="1" aria-current="step">1. Layanan</button>
+              <button type="button" class="step-btn" data-step="2">2. Visual</button>
+              <button type="button" class="step-btn" data-step="3">3. Aset</button>
+              <button type="button" class="step-btn" data-step="4">4. Kontak</button>
+            </div>
+
+            <form id="consultation-form" novalidate>
+              <!-- Step 1 -->
+              <div class="wizard-panel" data-panel="1">
+                <h3>Langkah 1: Layanan &amp; Jenis Bisnis</h3>
+                <p class="wizard-panel-sub">Tentukan fokus kebutuhan Anda agar estimasi durasi dan cakupan kerja akurat.</p>
+
+                <div class="field-block">
+                  <span class="field-label">Pilih Layanan Utama *</span>
+                  <div class="chip-grid" id="service-chips" role="group" aria-label="Layanan utama">
+                    <button type="button" class="choice-chip" data-value="Desain Konten Sosial Media" aria-pressed="true">Desain Konten Sosial Media</button>
+                    <button type="button" class="choice-chip" data-value="Branding & Identitas" aria-pressed="false">Branding &amp; Identitas</button>
+                    <button type="button" class="choice-chip" data-value="Paket Gabungan" aria-pressed="false">Paket Gabungan</button>
+                  </div>
+                </div>
+
+                <div class="field-block">
+                  <span class="field-label">Segmen Usaha *</span>
+                  <div class="chip-grid" id="industry-chips" role="group" aria-label="Segmen usaha"></div>
+                </div>
+              </div>
+
+              <!-- Step 2 -->
+              <div class="wizard-panel" data-panel="2" hidden>
+                <h3>Langkah 2: Arah Visual &amp; Referensi</h3>
+                <p class="wizard-panel-sub">Sematkan karya katalog favorit, lalu pilih karakter gaya dan format konten yang diperlukan.</p>
+
+                <div class="field-block">
+                  <span class="field-label">Referensi Katalog Terpilih (Maksimal 3)</span>
+                  <div class="ref-attached-box">
+                    <div id="wizard-ref-list" class="ref-attached-list" aria-live="polite"></div>
+                    <div style="margin-top: 0.75rem;">
+                      <label for="quick-ref-select" class="sr-only">Tambah referensi cepat dari katalog</label>
+                      <select id="quick-ref-select" class="select-control">
+                        <option value="">+ Tambah referensi cepat dari katalog...</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field-block">
+                  <span class="field-label">Gaya Visual yang Diinginkan *</span>
+                  <div class="chip-grid" id="style-chips" role="group" aria-label="Gaya visual"></div>
+                </div>
+
+                <div class="field-block">
+                  <span class="field-label">Kebutuhan Format (Bisa pilih lebih dari satu) *</span>
+                  <div class="chip-grid" id="format-chips" role="group" aria-label="Kebutuhan format"></div>
+                </div>
+              </div>
+
+              <!-- Step 3 -->
+              <div class="wizard-panel" data-panel="3" hidden>
+                <h3>Langkah 3: Kesiapan Aset &amp; Tujuan</h3>
+                <p class="wizard-panel-sub">Tandai materi yang sudah tersedia agar studio bisa memperkirakan tahap persiapan awal.</p>
+
+                <div class="field-block">
+                  <span class="field-label">Checklist Kesiapan Aset *</span>
+                  <div class="chip-grid" id="asset-chips" role="group" aria-label="Checklist kesiapan aset">
+                    <button type="button" class="choice-chip" data-value="Sudah ada logo" aria-pressed="false">Sudah ada logo</button>
+                    <button type="button" class="choice-chip" data-value="Sudah ada foto produk" aria-pressed="false">Sudah ada foto produk</button>
+                    <button type="button" class="choice-chip" data-value="Sudah ada teks/copywriting" aria-pressed="false">Sudah ada teks/copywriting</button>
+                    <button type="button" class="choice-chip" data-value="Belum ada, mulai dari nol" aria-pressed="false">Belum ada, mulai dari nol</button>
+                  </div>
+                </div>
+
+                <div class="field-block">
+                  <label class="field-label" for="input-brand-name">Nama Brand / Usaha / Acara *</label>
+                  <input id="input-brand-name" class="input-control" type="text" placeholder="Contoh: Kopi Losari atau Nama Acara Anda" required />
+                </div>
+
+                <div class="field-block">
+                  <label class="field-label" for="input-goal">Tujuan Utama Desain *</label>
+                  <textarea id="input-goal" class="textarea-control" placeholder="Contoh: Meluncurkan menu kopi baru dan menaikkan pesanan promo akhir pekan di Instagram." required></textarea>
+                </div>
+              </div>
+
+              <!-- Step 4 -->
+              <div class="wizard-panel" data-panel="4" hidden>
+                <h3>Langkah 4: Budget, Timeline &amp; Kontak</h3>
+                <p class="wizard-panel-sub">Informasi terakhir sebelum ringkasan brief dikirim ke WhatsApp atau Email studio.</p>
+
+                <div class="field-block">
+                  <span class="field-label">Rentang Budget *</span>
+                  <div class="chip-grid" id="budget-chips" role="group" aria-label="Rentang budget"></div>
+                </div>
+
+                <div class="field-block">
+                  <span class="field-label">Tingkat Urgensi Deadline *</span>
+                  <div class="chip-grid" id="urgency-chips" role="group" aria-label="Tingkat urgensi"></div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="field-block">
+                    <label class="field-label" for="input-client-name">Nama Anda *</label>
+                    <input id="input-client-name" class="input-control" type="text" placeholder="Nama lengkap / panggilan" required />
+                  </div>
+                  <div class="field-block">
+                    <label class="field-label" for="input-client-contact">Nomor WhatsApp / Email Aktif *</label>
+                    <input id="input-client-contact" class="input-control" type="text" placeholder="08xx-xxxx-xxxx atau email@domain.com" required />
+                  </div>
+                </div>
+              </div>
+
+              <div id="wizard-validation" class="validation-banner" role="alert" hidden></div>
+
+              <div class="wizard-nav">
+                <button type="button" class="btn btn-outline" id="wizard-prev-btn" hidden>Sebelumnya</button>
+                <div style="margin-left: auto; display: flex; gap: 0.6rem;">
+                  <button type="button" class="btn btn-dark" id="wizard-next-btn">Lanjut ke Langkah 2</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Right: Live Executive Brief Summary -->
+          <aside class="brief-sheet" id="brief-summary-card" aria-labelledby="brief-sheet-title">
+            <div class="brief-sheet-head">
+              <div>
+                <h3 id="brief-sheet-title">Kesimpulan Brief Hyrl Desain</h3>
+                <span style="font-size: 0.85rem; color: var(--ink-muted);">Diperbarui otomatis saat Anda mengisi wizard</span>
+              </div>
+              <span class="tag-pill is-olive" id="brief-readiness-badge">Draf Aktif</span>
+            </div>
+
+            <div class="brief-eta-box" aria-live="polite">
+              <strong id="brief-eta-title">Estimasi Pengerjaan: 2–3 hari kerja</strong>
+              <span id="brief-eta-note">Catatan Aset: Pilih kesiapan aset pada Langkah 3 untuk memperjelas tahap awal.</span>
+            </div>
+
+            <dl class="brief-dl" id="brief-summary-dl">
+              <div class="brief-row"><dt>Brand &amp; Kontak</dt><dd id="sum-brand">Belum diisi</dd></div>
+              <div class="brief-row"><dt>Layanan</dt><dd id="sum-service">Desain Konten Sosial Media</dd></div>
+              <div class="brief-row"><dt>Segmen Usaha</dt><dd id="sum-industry">UMKM F&amp;B</dd></div>
+              <div class="brief-row"><dt>Gaya Visual</dt><dd id="sum-style">Hangat &amp; Estetik</dd></div>
+              <div class="brief-row"><dt>Format Desain</dt><dd id="sum-formats">Feed IG 4:5</dd></div>
+              <div class="brief-row"><dt>Referensi Karya</dt><dd id="sum-refs">Belum dipilih dari katalog</dd></div>
+              <div class="brief-row"><dt>Kesiapan Aset</dt><dd id="sum-assets">Belum dipilih</dd></div>
+              <div class="brief-row"><dt>Tujuan Utama</dt><dd id="sum-goal">Belum diisi</dd></div>
+              <div class="brief-row"><dt>Budget &amp; Deadline</dt><dd id="sum-budget">Belum dipilih</dd></div>
+            </dl>
+
+            <div class="brief-actions-grid">
+              <button type="button" class="btn btn-primary" id="btn-send-wa">Kirim ke WhatsApp</button>
+              <button type="button" class="btn btn-dark" id="btn-send-email">Kirim via Email</button>
+              <button type="button" class="btn btn-outline" id="btn-copy-brief">Salin Ringkasan</button>
+              <button type="button" class="btn btn-outline" id="btn-print-brief">Cetak / Simpan PDF</button>
+            </div>
+
+            <p class="brief-save-status" id="brief-save-status" aria-live="polite"></p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Social Proof (Clearly Labeled Demo Testimonials) -->
+    <section class="section-proof" aria-labelledby="proof-heading">
+      <div class="container proof-layout">
+        <div class="proof-anchor">
+          <div>
+            <h2 id="proof-heading">Bagaimana Audiens Memanfaatkan Alur Brief Ini</h2>
+            <p>
+              Tiga skenario penggunaan dari segmen utama Hyrl Desain di Makassar dan sekitarnya.
+            </p>
+          </div>
+          <span class="demo-disclaimer-pill">
+            Catatan Demo: Testimoni berikut adalah simulasi contoh audiens untuk demonstrasi antarmuka, bukan ulasan klien terverifikasi.
+          </span>
+        </div>
+
+        <div class="proof-cards" id="testimonials-grid"></div>
+      </div>
+    </section>
+
+    <!-- Microblog / Latest Updates -->
+    <section class="section-blog" id="catatan" aria-labelledby="blog-heading">
+      <div class="container">
+        <div class="section-head-split">
+          <div>
+            <h2 id="blog-heading">Catatan Studio &amp; Tips Persiapan Desain</h2>
+            <p>Panduan singkat menyiapkan materi konten, memahami cakupan branding, dan informasi pembaruan slot kerja.</p>
+          </div>
+        </div>
+
+        <div id="blog-state" class="ui-state-box" hidden></div>
+        <div id="blog-grid" class="blog-magazine"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">Hyrl Desain</div>
+          <p>
+            Studio desain komunikasi visual berbasis di Makassar yang berfokus pada Desain Konten Sosial Media dan Identitas Merek untuk UMKM, fashion lokal, startup, event organizer, dan personal brand.
+          </p>
+        </div>
+
+        <div>
+          <div class="footer-heading">Navigasi</div>
+          <ul class="footer-list">
+            <li><a class="footer-link" href="#katalog">Katalog Karya</a></li>
+            <li><a class="footer-link" href="#konsultasi">Wizard Konsultasi</a></li>
+            <li><a class="footer-link" href="#catatan">Catatan Studio</a></li>
+            <li><a class="footer-link" href="./admin.html">Admin Demo</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-heading">Kontak Studio</div>
+          <ul class="footer-list">
+            <li>Lokasi: Makassar, Indonesia</li>
+            <li>WhatsApp: <a class="footer-link" href="https://wa.me/6285398700993" target="_blank" rel="noopener noreferrer">0853-9870-0993</a></li>
+            <li>Email: <a class="footer-link" href="mailto:mhmmdchairil06@gmail.com">mhmmdchairil06@gmail.com</a></li>
+            <li>Instagram: <a class="footer-link" href="https://instagram.com/porto.jalil" target="_blank" rel="noopener noreferrer">@porto.jalil</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Hyrl Desain. All rights reserved.</span>
+        <span>Visual Terarah, Diskusi Lebih Cepat.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Project Detail Modal -->
+  <dialog id="catalog-dialog" class="studio-dialog" aria-labelledby="catalog-dialog-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <div>
+          <h2 id="catalog-dialog-title" style="margin-bottom: 0.25rem; font-size: 1.5rem;"></h2>
+          <div class="catalog-tags" id="catalog-dialog-tags"></div>
+        </div>
+        <button type="button" class="dialog-close" data-close-dialog="catalog-dialog" aria-label="Tutup detail proyek">Tutup</button>
+      </div>
+
+      <div class="dialog-art" id="catalog-dialog-art"></div>
+
+      <div class="dialog-meta-grid">
+        <div class="dialog-meta-item">
+          <span>Estimasi Durasi</span>
+          <strong id="catalog-dialog-turnaround"></strong>
+        </div>
+        <div class="dialog-meta-item">
+          <span>Gaya Visual</span>
+          <strong id="catalog-dialog-style"></strong>
+        </div>
+        <div class="dialog-meta-item">
+          <span>Bidang Usaha</span>
+          <strong id="catalog-dialog-industry"></strong>
+        </div>
+      </div>
+
+      <p id="catalog-dialog-summary" style="color: var(--ink);"></p>
+      <p style="font-size: 0.9rem;"><strong>Deliverables:</strong> <span id="catalog-dialog-deliverables"></span></p>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem;">
+        <button type="button" class="btn btn-primary" id="dialog-ref-btn">Jadikan Referensi Konsultasi</button>
+        <a class="btn btn-outline" href="#konsultasi" id="dialog-go-wizard-link">Lanjut ke Wizard Brief</a>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Microblog Reader Modal -->
+  <dialog id="blog-dialog" class="studio-dialog" aria-labelledby="blog-dialog-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <div>
+          <div class="blog-meta-row" id="blog-dialog-meta" style="margin-bottom: 0.35rem;"></div>
+          <h2 id="blog-dialog-title" style="margin-bottom: 0; font-size: 1.5rem;"></h2>
+        </div>
+        <button type="button" class="dialog-close" data-close-dialog="blog-dialog" aria-label="Tutup artikel">Tutup</button>
+      </div>
+      <div id="blog-dialog-body" style="color: var(--ink); white-space: pre-line;"></div>
+    </div>
+  </dialog>
+
+  <div id="toast-notice" class="toast-notice" role="status" aria-live="polite" hidden></div>
+
+  <script defer src="./js/data.js"></script>
+  <script defer src="./js/motion.js"></script>
+  <script defer src="./js/app.js"></script>
+</body>
+</html>
