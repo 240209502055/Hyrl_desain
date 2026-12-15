@@ -9,14 +9,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" href="./assets/logo.jpg" type="image/jpeg" />
-  <link rel="stylesheet" href="./css/style.css?v=20261215-5" />
+  <link rel="stylesheet" href="./css/style.css?v=20261215-6" />
 </head>
 <body>
   <a class="skip-link" href="#login-main">Langsung ke formulir login</a>
 
   <div class="demo-warning-banner" role="region" aria-label="Pemberitahuan keamanan mode demonstrasi">
     <div class="container">
-      <strong>Pemberitahuan Mode Demonstrasi:</strong> Autentikasi dan penyimpanan pada halaman ini berjalan sepenuhnya di peramban (<code>localStorage</code>) untuk keperluan demo lokal. Sistem ini <strong>bukan autentikasi aman untuk produksi</strong> dan tidak terhubung ke server atau basis data.
+      <strong>Mode Demo (localStorage):</strong> Autentikasi dan data bersifat lokal per peramban, bukan sistem produksi.
     </div>
   </div>
 
@@ -35,10 +35,8 @@
 
   <main id="login-main" class="admin-login-wrap">
     <section class="admin-login-card" aria-labelledby="login-heading">
-      <h1 id="login-heading" style="font-size: 1.75rem; margin-bottom: 0.45rem;">Masuk Panel Admin Demo</h1>
-      <p style="font-size: 0.92rem; margin-bottom: 1.15rem;">
-        Masuk untuk menuju halaman terpisah Dashboard Admin (kelola katalog portofolio, microblog, template konsultasi, dan brief masuk).
-      </p>
+      <h1 id="login-heading" style="font-size: 1.7rem; margin-bottom: 0.35rem;">Masuk Admin Demo</h1>
+      <p style="font-size: 0.9rem; margin-bottom: 1rem;">Kelola katalog karya, catatan, template brief, dan brief masuk.</p>
 
       <div class="demo-cred-box">
         <strong>Kredensial Demo:</strong><br />
@@ -67,7 +65,7 @@
     </section>
   </main>
 
-  <script defer src="./js/data.js?v=20261215-5"></script>
-  <script defer src="./js/admin-login.js?v=20261215-5"></script>
+  <script defer src="./js/data.js?v=20261215-6"></script>
+  <script defer src="./js/admin-login.js?v=20261215-6"></script>
 </body>
 </html>

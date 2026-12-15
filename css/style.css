@@ -951,10 +951,10 @@ textarea {
 }
 
 .catalog-summary {
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   margin-bottom: 0;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }

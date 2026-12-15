@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" href="./assets/logo.jpg" type="image/jpeg" />
-  <link rel="stylesheet" href="./css/style.css?v=20261215-5" />
+  <link rel="stylesheet" href="./css/style.css?v=20261215-6" />
   <script>
     try {
       if (localStorage.getItem('hyrl_admin_session_v1') !== 'demo_active') {
@@ -25,7 +25,7 @@
 
   <div class="demo-warning-banner" role="region" aria-label="Pemberitahuan keamanan mode demonstrasi">
     <div class="container">
-      <strong>Pemberitahuan Mode Demonstrasi:</strong> Autentikasi dan penyimpanan pada halaman ini berjalan sepenuhnya di peramban (<code>localStorage</code>) untuk keperluan demo lokal. Sistem ini <strong>bukan autentikasi aman untuk produksi</strong> dan tidak terhubung ke server atau basis data.
+      <strong>Mode Demo (localStorage):</strong> Data tersimpan lokal di peramban ini, bukan sistem autentikasi produksi.
     </div>
   </div>
 
@@ -49,8 +49,7 @@
       <div class="container">
         <div class="admin-topbar">
           <div>
-            <h1 id="dashboard-heading" style="font-size: clamp(1.6rem, 3vw, 2.2rem); margin-bottom: 0.2rem;">Dashboard Studio Hyrl Desain</h1>
-            <p style="margin-bottom: 0; font-size: 0.92rem;">Perubahan tersimpan di <code>localStorage</code> peramban dan langsung tampil pada situs publik.</p>
+            <h1 id="dashboard-heading" style="font-size: clamp(1.5rem, 2.8vw, 2rem); margin-bottom: 0;">Dashboard Admin Hyrl Desain</h1>
           </div>
           <button type="button" class="btn btn-outline" id="reset-demo-btn">Reset Data Demo</button>
         </div>
@@ -130,11 +129,8 @@
               </div>
 
               <div class="field-block">
-                <label class="field-label" for="cat-image-file">Upload Foto Karya (Tampil di Landing Page)</label>
+                <label class="field-label" for="cat-image-file">Upload Foto Karya</label>
                 <input id="cat-image-file" class="input-control" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
-                <p style="font-size: 0.8rem; margin: 0.4rem 0 0;">
-                  Foto dikompres otomatis dan disimpan di <code>localStorage</code> peramban ini agar langsung tampil di katalog halaman depan.
-                </p>
                 <div id="cat-upload-preview" class="upload-preview-box" hidden>
                   <img id="cat-preview-img" src="" alt="Pratinjau foto karya yang diunggah" />
                   <div class="upload-preview-meta">
@@ -144,14 +140,16 @@
                 </div>
               </div>
 
-              <div class="field-block">
-                <label class="field-label" for="cat-image-url">Atau URL / Path Gambar (Opsional)</label>
-                <input id="cat-image-url" class="input-control" type="text" placeholder="https://contoh.com/foto.jpg atau ./assets/foto.jpg" />
-              </div>
+              <div class="form-grid-2">
+                <div class="field-block">
+                  <label class="field-label" for="cat-image-url">URL / Path Gambar (Opsional)</label>
+                  <input id="cat-image-url" class="input-control" type="text" placeholder="https://... atau ./assets/..." />
+                </div>
 
-              <div class="field-block">
-                <label class="field-label" for="cat-preset">Preset Artwork SVG (Cadangan jika tanpa foto)</label>
-                <select id="cat-preset" class="select-control"></select>
+                <div class="field-block">
+                  <label class="field-label" for="cat-preset">Preset SVG Cadangan</label>
+                  <select id="cat-preset" class="select-control"></select>
+                </div>
               </div>
 
               <div id="cat-form-error" class="validation-banner" role="alert" hidden></div>
@@ -256,25 +254,23 @@
             </div>
           </form>
 
-          <div style="display: grid; gap: 2rem;">
+          <div style="display: grid; gap: 1.75rem;">
             <div>
-              <h3 style="font-size: 1.15rem; margin-bottom: 0.4rem;">Chip Gaya Visual (Langkah 2 Wizard)</h3>
-              <p style="font-size: 0.875rem; margin-bottom: 0.75rem;">Klik edit untuk mengubah label atau tanda silang untuk menghapus. Perubahan langsung tampil di wizard publik.</p>
+              <h3 style="font-size: 1.1rem; margin-bottom: 0.65rem;">Chip Gaya Visual</h3>
               <div class="chip-manager-list" id="manage-style-chips"></div>
               <form class="chip-inline-form" id="add-style-chip-form">
                 <label for="new-style-chip" class="sr-only">Tambah chip gaya visual</label>
-                <input id="new-style-chip" class="input-control" type="text" placeholder="Tambah gaya visual baru..." required />
+                <input id="new-style-chip" class="input-control" type="text" placeholder="Tambah gaya visual..." required />
                 <button type="submit" class="btn btn-dark">Tambah</button>
               </form>
             </div>
 
             <div>
-              <h3 style="font-size: 1.15rem; margin-bottom: 0.4rem;">Chip Format Deliverable (Langkah 2 Wizard)</h3>
-              <p style="font-size: 0.875rem; margin-bottom: 0.75rem;">Atur opsi format desain yang bisa dipilih cepat oleh calon klien.</p>
+              <h3 style="font-size: 1.1rem; margin-bottom: 0.65rem;">Chip Format Deliverable</h3>
               <div class="chip-manager-list" id="manage-format-chips"></div>
               <form class="chip-inline-form" id="add-format-chip-form">
                 <label for="new-format-chip" class="sr-only">Tambah chip format</label>
-                <input id="new-format-chip" class="input-control" type="text" placeholder="Tambah format baru..." required />
+                <input id="new-format-chip" class="input-control" type="text" placeholder="Tambah format..." required />
                 <button type="submit" class="btn btn-dark">Tambah</button>
               </form>
             </div>
@@ -328,7 +324,7 @@
 
   <div id="toast-notice" class="toast-notice" role="status" aria-live="polite" hidden></div>
 
-  <script defer src="./js/data.js?v=20261215-5"></script>
-  <script defer src="./js/admin.js?v=20261215-5"></script>
+  <script defer src="./js/data.js?v=20261215-6"></script>
+  <script defer src="./js/admin.js?v=20261215-6"></script>
 </body>
 </html>
