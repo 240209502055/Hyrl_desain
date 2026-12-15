@@ -282,18 +282,14 @@ textarea {
   min-height: 44px;
 }
 
-.brand-monogram {
-  width: 34px;
-  height: 34px;
+.brand-logo {
+  height: 44px;
+  width: auto;
   border-radius: 8px;
-  background-color: var(--ink);
-  color: var(--bg-base);
-  display: grid;
-  place-items: center;
-  font-family: var(--font-serif);
-  font-size: 1.05rem;
-  font-weight: 700;
+  border: 1.5px solid var(--border-strong);
+  object-fit: contain;
   flex-shrink: 0;
+  display: block;
 }
 
 .nav-desktop {
